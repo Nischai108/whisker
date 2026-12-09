@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { initialCommunityPosts } from '../data/editorial'
-import type { CommunityPost } from '../data/editorial'
+import type { CommunityComment, CommunityPost } from '../data/editorial'
+import { supabase } from '../lib/supabase'
 
 export type UserProfile = {
   name: string
@@ -9,6 +10,18 @@ export type UserProfile = {
   bio: string
   catName: string
   joinedAt: string
+}
+
+type DbPostRow = {
+  id: string
+  author: string
+  handle: string
+  breed_tag: string
+  image: string
+  caption: string
+  likes: number
+  comments: CommunityComment[] | null
+  created_at: string
 }
 
 type WhiskerContextValue = {
@@ -27,9 +40,9 @@ type WhiskerContextValue = {
   loginUser: (profile: Omit<UserProfile, 'joinedAt'>) => void
   logoutUser: () => void
   posts: CommunityPost[]
-  addPost: (caption: string, breedTag: string, imageUrl: string) => void
-  toggleLikePost: (postId: string) => void
-  addComment: (postId: string, text: string) => void
+  addPost: (caption: string, breedTag: string, imageUrl: string) => Promise<void>
+  toggleLikePost: (postId: string) => Promise<void>
+  addComment: (postId: string, text: string) => Promise<void>
   badges: string[]
   unlockBadge: (badge: string) => void
 }
@@ -64,6 +77,9 @@ export function WhiskerProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(() =>
     readStorage('whisker-user', null),
   )
+  const [likedPostIds, setLikedPostIds] = useState<string[]>(() =>
+    readStorage('whisker-liked-posts', []),
+  )
   const [posts, setPosts] = useState<CommunityPost[]>(() =>
     readStorage('whisker-community-posts', initialCommunityPosts),
   )
@@ -97,12 +113,56 @@ export function WhiskerProvider({ children }: { children: ReactNode }) {
   }, [user])
 
   useEffect(() => {
-    localStorage.setItem('whisker-community-posts', JSON.stringify(posts))
+    localStorage.setItem('whisker-liked-posts', JSON.stringify(likedPostIds))
+  }, [likedPostIds])
+
+  useEffect(() => {
+    if (!supabase) {
+      localStorage.setItem('whisker-community-posts', JSON.stringify(posts))
+    }
   }, [posts])
 
   useEffect(() => {
     localStorage.setItem('whisker-badges', JSON.stringify(badges))
   }, [badges])
+
+  useEffect(() => {
+    const client = supabase
+    if (!client) return
+    let active = true
+
+    const fetchPosts = async () => {
+      const { data, error } = await client
+        .from('community_posts')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (!active || error || !data) return
+
+      const mapped: CommunityPost[] = (data as DbPostRow[]).map((row) => ({
+        id: row.id,
+        author: row.author,
+        handle: row.handle,
+        breedTag: row.breed_tag,
+        image: row.image,
+        caption: row.caption,
+        createdAt: new Date(row.created_at).toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+        }),
+        likes: row.likes,
+        liked: likedPostIds.includes(row.id),
+        comments: Array.isArray(row.comments) ? row.comments : [],
+      }))
+
+      setPosts(mapped.length > 0 ? mapped : initialCommunityPosts)
+    }
+
+    fetchPosts()
+    return () => {
+      active = false
+    }
+  }, [])
 
   const toggleSavedBreed = (id: string) =>
     setSavedBreeds((curr) => (curr.includes(id) ? curr.filter((x) => x !== id) : [...curr, id]))
@@ -132,52 +192,108 @@ export function WhiskerProvider({ children }: { children: ReactNode }) {
 
   const logoutUser = () => setUser(null)
 
-  const addPost = (caption: string, breedTag: string, imageUrl: string) => {
+  const addPost = async (caption: string, breedTag: string, imageUrl: string) => {
     const author = user?.name || 'Guest Cat Lover'
     const handle = user?.handle || '@whisker_guest'
-    const next: CommunityPost = {
+    const finalBreed = breedTag.trim() || 'Domestic Cat'
+    const finalImage =
+      imageUrl.trim() || 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1000'
+    const cleanCaption = caption.trim()
+
+    const client = supabase
+    if (client) {
+      const { data, error } = await client
+        .from('community_posts')
+        .insert({
+          author,
+          handle,
+          breed_tag: finalBreed,
+          image: finalImage,
+          caption: cleanCaption,
+          likes: 1,
+          comments: [],
+        })
+        .select()
+        .single()
+
+      if (!error && data) {
+        const row = data as DbPostRow
+        setLikedPostIds((curr) => [...curr, row.id])
+        const inserted: CommunityPost = {
+          id: row.id,
+          author: row.author,
+          handle: row.handle,
+          breedTag: row.breed_tag,
+          image: row.image,
+          caption: row.caption,
+          createdAt: 'Just now',
+          likes: row.likes,
+          liked: true,
+          comments: [],
+        }
+        setPosts((curr) => [inserted, ...curr.filter((p) => !p.id.startsWith('post-'))])
+        return
+      }
+    }
+
+    const localPost: CommunityPost = {
       id: `post-${Date.now()}`,
       author,
       handle,
-      breedTag: breedTag || 'Domestic Cat',
-      image:
-        imageUrl.trim() ||
-        'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1000',
-      caption: caption.trim(),
+      breedTag: finalBreed,
+      image: finalImage,
+      caption: cleanCaption,
       createdAt: 'Just now',
       likes: 1,
       liked: true,
       comments: [],
     }
-    setPosts((curr) => [next, ...curr])
+    setPosts((curr) => [localPost, ...curr])
   }
 
-  const toggleLikePost = (postId: string) =>
+  const toggleLikePost = async (postId: string) => {
+    const target = posts.find((p) => p.id === postId)
+    if (!target) return
+
+    const nextLiked = !target.liked
+    const nextLikes = nextLiked ? target.likes + 1 : Math.max(0, target.likes - 1)
+
     setPosts((curr) =>
-      curr.map((p) =>
-        p.id === postId
-          ? { ...p, liked: !p.liked, likes: p.liked ? Math.max(0, p.likes - 1) : p.likes + 1 }
-          : p,
-      ),
+      curr.map((p) => (p.id === postId ? { ...p, liked: nextLiked, likes: nextLikes } : p)),
+    )
+    setLikedPostIds((curr) =>
+      nextLiked ? [...new Set([...curr, postId])] : curr.filter((id) => id !== postId),
     )
 
-  const addComment = (postId: string, text: string) => {
+    const client = supabase
+    if (client && !postId.startsWith('post-')) {
+      await client.from('community_posts').update({ likes: nextLikes }).eq('id', postId)
+    }
+  }
+
+  const addComment = async (postId: string, text: string) => {
     const clean = text.trim()
     if (!clean) return
+    const target = posts.find((p) => p.id === postId)
+    if (!target) return
+
     const author = user?.name || 'Whisker Reader'
+    const nextComments: CommunityComment[] = [
+      ...target.comments,
+      { id: `c-${Date.now()}`, author, text: clean, time: 'Just now' },
+    ]
+
     setPosts((curr) =>
-      curr.map((p) =>
-        p.id === postId
-          ? {
-              ...p,
-              comments: [
-                ...p.comments,
-                { id: `c-${Date.now()}`, author, text: clean, time: 'Just now' },
-              ],
-            }
-          : p,
-      ),
+      curr.map((p) => (p.id === postId ? { ...p, comments: nextComments } : p)),
     )
+
+    const client = supabase
+    if (client && !postId.startsWith('post-')) {
+      await client
+        .from('community_posts')
+        .update({ comments: nextComments })
+        .eq('id', postId)
+    }
   }
 
   const unlockBadge = (badge: string) =>
