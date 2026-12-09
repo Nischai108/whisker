@@ -12,7 +12,7 @@ export default function BreedCard({ breed, saved, onToggle }: { breed: Breed; sa
       <div className="breed-card-body">
         <div className="card-kicker">{breed.origin}</div>
         <h3><Link to={`/breeds/${breed.id}`}>{breed.name}</Link></h3>
-        <p>{breed.description}</p>
+        <p>{breed.summary}</p>
         <div className="tag-row">{breed.temperament.slice(0, 2).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
         <Link className="learn-link" to={`/breeds/${breed.id}`}>Meet this breed <span>↗</span></Link>
       </div>
