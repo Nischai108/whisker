@@ -26,6 +26,58 @@ const navItems = [
   { to: '/about', label: 'About' },
 ]
 
+function SearchIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  )
+}
+
+function MoonIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  )
+}
+
+function SunIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="5" />
+      <line x1="12" y1="1" x2="12" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="23" />
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+      <line x1="1" y1="12" x2="3" y2="12" />
+      <line x1="21" y1="12" x2="23" y2="12" />
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  )
+}
+
+function MenuIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  )
+}
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -99,7 +151,7 @@ function GlobalSearchModal({ open, onClose }: { open: boolean; onClose: () => vo
             aria-label="Search Whisker"
           />
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close search">
-            ?
+            <CloseIcon />
           </button>
         </div>
 
@@ -115,7 +167,7 @@ function GlobalSearchModal({ open, onClose }: { open: boolean; onClose: () => vo
               >
                 <strong>{b.name}</strong>
                 <span>
-                  {b.origin} � {b.coat} coat � {b.size}
+                  {b.origin} &middot; {b.coat} coat &middot; {b.size}
                 </span>
               </button>
             ))}
@@ -206,11 +258,11 @@ export default function App() {
               type="button"
               className="search-trigger"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search Whisker (Cmd+K)"
+              aria-label="Search Whisker (Ctrl+K)"
             >
-              <span>?</span>
+              <SearchIcon />
               <span className="search-trigger-label">Search</span>
-              <kbd>?K</kbd>
+              <kbd>Ctrl K</kbd>
             </button>
             <button
               type="button"
@@ -219,7 +271,7 @@ export default function App() {
               aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
               title="Toggle theme"
             >
-              {theme === 'light' ? '?' : '?'}
+              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
             </button>
             <Link to="/favourites" className="favourite-nav" onClick={() => setMobileMenu(false)}>
               <span>{user ? user.name.split(' ')[0] : 'Saved'}</span>
@@ -231,7 +283,7 @@ export default function App() {
               onClick={() => setMobileMenu((v) => !v)}
               aria-label="Toggle navigation menu"
             >
-              {mobileMenu ? '?' : '?'}
+              {mobileMenu ? <CloseIcon /> : <MenuIcon />}
             </button>
           </div>
         </div>
@@ -254,9 +306,9 @@ export default function App() {
             path="*"
             element={
               <section className="container empty-state">
-                <span className="eyebrow">404 � PAGE NOT FOUND</span>
+                <span className="eyebrow">404 &middot; PAGE NOT FOUND</span>
                 <h1>This curious cat wandered off the map.</h1>
-                <p>The page you�re looking for doesn�t exist, but 15 cat breeds are waiting.</p>
+                <p>The page you&rsquo;re looking for doesn&rsquo;t exist, but 15 cat breeds are waiting.</p>
                 <Link to="/" className="button button-dark">
                   Return Home
                 </Link>
@@ -277,7 +329,7 @@ export default function App() {
               first-time adopters, and lifelong feline admirers.
             </p>
             <span className="sync-badge">
-              {cloudMode === 'supabase' ? '? Live Cloud Sync Active' : '? Local Storage Mode'}
+              {cloudMode === 'supabase' ? '● Live Cloud Sync Active' : '○ Local Storage Mode'}
             </span>
           </div>
 
@@ -306,8 +358,8 @@ export default function App() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>� {new Date().getFullYear()} Whisker Magazine. Made with warmth for cat lovers.</span>
-          <span>Educational content only � always consult a licensed veterinarian.</span>
+          <span>&copy; {new Date().getFullYear()} Whisker Magazine. Made with warmth for cat lovers.</span>
+          <span>Educational content only &mdash; always consult a licensed veterinarian.</span>
         </div>
       </footer>
 
@@ -318,13 +370,13 @@ export default function App() {
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
         >
-          ?
+          &uarr;
         </button>
       )}
 
       {toast && (
         <div className="toast-pill" role="status" aria-live="polite">
-          <span>??</span>
+          <span>{'🐾'}</span>
           <span>{toast}</span>
         </div>
       )}
