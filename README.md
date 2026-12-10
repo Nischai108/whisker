@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# Whisker v2 — Editorial Cat Magazine & Breed Encyclopedia
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A warm editorial web app for cat lovers built with React, TypeScript, and Vite.
 
-Currently, two official plugins are available:
+## What's New in v2
+- **15 Breed-Accurate Portraits**: Every single cat breed now displays its own verified Wikimedia Commons breed photograph with automatic fallback handling (`CatImage.tsx`) and full Creative Commons photo credits.
+- **Visual Trait Scores & Enhanced Compare**: 1–5 trait meters (Affection, Playfulness, Vocality, Shedding, Kid-Friendly), curated comparison presets, diff highlighting, and a sticky bottom Compare Tray on `/breeds`.
+- **Interactive 6-Step Breed Finder**: Weighted percentage match scoring with personalised "why this breed fits" explanations.
+- **Care Checklists & Reading Progress**: Persistent step-by-step care checklists on `/care` and a live scroll reading-progress bar on `/journal`.
+- **Photo-Driven Arcade**: *Guess the Breed* now uses real breed portraits; high scores and unlocked badges persist automatically.
+- **Community Uploads & Optional Cloud Sync**: Upload local cat photos (client-side resized), filter/sort posts, and optionally connect Supabase via zero-dependency REST (`src/lib/supabaseRest.ts`).
+- **Command Search (`Cmd/Ctrl + K`)** and toast notifications.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Quick Start
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Build for Production
+```bash
+npm run build
+```
+
+## Optional Supabase Cloud Sync
+1. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+2. Run `supabase-schema.sql` in your Supabase SQL Editor.
+3. Without env vars, Whisker works 100% locally via `localStorage`.

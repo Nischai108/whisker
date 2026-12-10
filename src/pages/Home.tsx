@@ -1,43 +1,51 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import CatImage from '../components/CatImage'
 import { breeds, catFacts, getBreedOfTheDay } from '../data/breeds'
 import { careGuides, journalArticles } from '../data/editorial'
 import { useWhisker } from '../context/WhiskerContext'
+import { subscribeNewsletterCloud } from '../lib/supabaseRest'
 
 export default function Home() {
-  const { savedBreeds, toggleSavedBreed } = useWhisker()
+  const { savedBreeds, toggleSavedBreed, compareIds, toggleCompare, badges, showToast } =
+    useWhisker()
   const [factIndex, setFactIndex] = useState(0)
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [emailError, setEmailError] = useState('')
 
   const featured = getBreedOfTheDay()
   const popularBreeds = breeds.slice(0, 6)
 
-  const handleSubscribe = (e: FormEvent) => {
+  const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault()
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setEmailError('Please enter a valid email address.')
       return
     }
     setEmailError('')
+    setSubmitting(true)
+    await subscribeNewsletterCloud(email)
+    setSubmitting(false)
     setSubscribed(true)
     setEmail('')
+    showToast('Subscribed to the Sunday Dispatch')
   }
 
   return (
     <div>
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow">ISSUE 01 · EDITORIAL CAT MAGAZINE</span>
+          <span className="eyebrow">ISSUE 02 · EDITORIAL CAT MAGAZINE</span>
           <h1>
             Curious minds. <em>Soft paws.</em> A world of cats.
           </h1>
           <p className="hero-intro">
             Whisker is an editorial companion for cat lovers—bringing together a 15-breed
-            encyclopedia, vet-conscious care guides, thoughtful stories, playful arcade challenges,
-            and a warm feline community.
+            encyclopedia with verified portraits, vet-conscious care guides, thoughtful essays,
+            playful arcade challenges, and a warm feline community.
           </p>
           <div className="hero-actions">
             <Link to="/breeds" className="button button-dark">
@@ -48,14 +56,17 @@ export default function Home() {
             </Link>
           </div>
           <p className="hero-note">
-            <span>🐾</span> Curated photography · Practical care · Zero clutter
+            <span>🐾</span> Breed-accurate photography · Practical care · Press <kbd>⌘K</kbd> to
+            search
           </p>
         </div>
 
         <div className="hero-visual">
-          <img
-            src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1100"
-            alt="Portrait of a Maine Coon cat in warm natural light"
+          <CatImage
+            src={featured.image}
+            fallbackSrc={featured.fallbackImage}
+            alt={`Portrait of a ${featured.name} cat`}
+            loading="eager"
           />
           <div className="hero-stamp">
             <span>15</span>
@@ -71,10 +82,17 @@ export default function Home() {
 
       <section className="band band-tint">
         <div className="container split-feature">
-          <img src={featured.image} alt={featured.name} className="feature-photo" />
+          <CatImage
+            src={featured.image}
+            fallbackSrc={featured.fallbackImage}
+            alt={featured.name}
+            className="feature-photo"
+          />
           <div>
             <span className="eyebrow">CAT OF THE DAY · {featured.origin.toUpperCase()}</span>
-            <h2>Meet the <em>{featured.name}</em></h2>
+            <h2>
+              Meet the <em>{featured.name}</em>
+            </h2>
             <p className="lead">{featured.summary}</p>
             <div className="pill-row">
               <span className="pill">{featured.size}</span>
@@ -103,16 +121,23 @@ export default function Home() {
             <span className="eyebrow">THE ENCYCLOPEDIA</span>
             <h2>Explore popular cat breeds</h2>
           </div>
-          <Link to="/breeds" className="text-link">View all 15 breeds →</Link>
+          <Link to="/breeds" className="text-link">
+            View all 15 breeds →
+          </Link>
         </div>
 
         <div className="breed-grid">
           {popularBreeds.map((breed) => {
             const isSaved = savedBreeds.includes(breed.id)
+            const inCompare = compareIds.includes(breed.id)
             return (
               <article key={breed.id} className="breed-card">
                 <Link to={`/breeds/${breed.id}`} className="breed-card-media">
-                  <img src={breed.image} alt={breed.name} loading="lazy" />
+                  <CatImage
+                    src={breed.image}
+                    fallbackSrc={breed.fallbackImage}
+                    alt={breed.name}
+                  />
                 </Link>
                 <div className="breed-card-body">
                   <div className="card-meta-row">
@@ -135,6 +160,18 @@ export default function Home() {
                     <span className="pill">{breed.coat}</span>
                     <span className="pill">{breed.activity} energy</span>
                   </div>
+                  <div className="card-footer-actions">
+                    <Link to={`/breeds/${breed.id}`} className="text-link">
+                      Profile →
+                    </Link>
+                    <button
+                      type="button"
+                      className={inCompare ? 'mini-btn active' : 'mini-btn'}
+                      onClick={() => toggleCompare(breed.id)}
+                    >
+                      {inCompare ? '✓ Compare' : '+ Compare'}
+                    </button>
+                  </div>
                 </div>
               </article>
             )
@@ -148,8 +185,8 @@ export default function Home() {
             <span className="eyebrow">PERSONALISED DISCOVERY</span>
             <h2>Find the feline temperament that fits your home.</h2>
             <p>
-              Answer six thoughtful questions about your living space, grooming routine, and daily
-              rhythm. We’ll match you with breeds—and explain why each fits.
+              Step through six quick questions about your living space, grooming routine, and daily
+              rhythm. We calculate compatibility scores and explain why each breed fits.
             </p>
           </div>
           <Link to="/finder" className="button button-light">
@@ -165,11 +202,13 @@ export default function Home() {
               <span className="eyebrow">CAT CARE CENTRE</span>
               <h2>Trustworthy essentials for every life stage</h2>
             </div>
-            <Link to="/care" className="text-link">All 9 care categories →</Link>
+            <Link to="/care" className="text-link">
+              All 9 care categories →
+            </Link>
           </div>
           <div className="card-grid-4">
             {careGuides.slice(0, 4).map((guide) => (
-              <Link key={guide.id} to={`/care#${guide.id}`} className="editorial-card">
+              <Link key={guide.id} to={`/care#${guide.id}`} className="editorial-card card-hover">
                 <span className="eyebrow">{guide.category}</span>
                 <h3>{guide.title}</h3>
                 <p>{guide.summary}</p>
@@ -182,7 +221,7 @@ export default function Home() {
 
       <section className="container section-block two-col-cards">
         <div className="fact-box">
-          <span className="eyebrow">DID YOU KNOW?</span>
+          <span className="eyebrow">DID YOU KNOW? ({factIndex + 1}/{catFacts.length})</span>
           <h3>“{catFacts[factIndex]}”</h3>
           <button
             type="button"
@@ -194,10 +233,10 @@ export default function Home() {
         </div>
 
         <div className="arcade-box">
-          <span className="eyebrow">GAMES ARCADE</span>
+          <span className="eyebrow">GAMES ARCADE · {badges.length}/4 BADGES</span>
           <h3>Play with your cat knowledge</h3>
           <p>
-            Test your reflexes in <strong>Paw Pop</strong>, identify silhouettes in{' '}
+            Test your reflexes in <strong>Paw Pop</strong>, recognise real portraits in{' '}
             <strong>Guess the Breed</strong>, match pairs in <strong>Memory Match</strong>, or
             tackle <strong>Cat Trivia</strong>.
           </p>
@@ -213,14 +252,22 @@ export default function Home() {
             <span className="eyebrow">THE CAT JOURNAL</span>
             <h2>Stories, behaviour & slow living</h2>
           </div>
-          <Link to="/journal" className="text-link">Read all stories →</Link>
+          <Link to="/journal" className="text-link">
+            Read all stories →
+          </Link>
         </div>
         <div className="journal-grid">
           {journalArticles.slice(0, 3).map((article) => (
             <Link key={article.id} to={`/journal#${article.id}`} className="journal-card">
-              <img src={article.image} alt={article.title} loading="lazy" />
+              <CatImage
+                src={article.image}
+                fallbackSrc={article.fallbackImage}
+                alt={article.title}
+              />
               <div className="journal-card-body">
-                <span className="eyebrow">{article.collection} · {article.readTime}</span>
+                <span className="eyebrow">
+                  {article.collection} · {article.readTime}
+                </span>
                 <h3>{article.title}</h3>
                 <p>{article.subtitle}</p>
               </div>
@@ -234,7 +281,9 @@ export default function Home() {
           <div>
             <span className="eyebrow">SUNDAY DISPATCH</span>
             <h2>Notes for curious cat people.</h2>
-            <p>One calm email a week with breed spotlights, seasonal care tips, and reader photos.</p>
+            <p>
+              One calm email a week with breed spotlights, seasonal care tips, and reader photos.
+            </p>
           </div>
           {subscribed ? (
             <div className="success-box">
@@ -250,7 +299,9 @@ export default function Home() {
                 placeholder="you@example.com"
                 aria-label="Email address"
               />
-              <button type="submit" className="button button-dark">Subscribe</button>
+              <button type="submit" className="button button-dark" disabled={submitting}>
+                {submitting ? 'Joining...' : 'Subscribe'}
+              </button>
               {emailError && <span className="form-error">{emailError}</span>}
             </form>
           )}

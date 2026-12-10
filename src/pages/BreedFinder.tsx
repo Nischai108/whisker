@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import CatImage from '../components/CatImage'
 import { breeds } from '../data/breeds'
 import type { Breed } from '../data/breeds'
+import { useWhisker } from '../context/WhiskerContext'
 
 type Answers = {
   energy: 'Low' | 'Moderate' | 'High'
@@ -21,28 +23,100 @@ const defaultAnswers: Answers = {
   family: 'Family',
 }
 
-function scoreBreed(b: Breed, a: Answers): { breed: Breed; score: number; reasons: string[] } {
+type StepDef<K extends keyof Answers = keyof Answers> = {
+  key: K
+  eyebrow: string
+  question: string
+  options: { value: Answers[K]; title: string; desc: string }[]
+}
+
+const STEPS: StepDef[] = [
+  {
+    key: 'energy',
+    eyebrow: 'STEP 1 OF 6 · DAILY RHYTHM',
+    question: 'What energy level sounds most enjoyable at home?',
+    options: [
+      { value: 'Low', title: 'Calm & unhurried', desc: 'Sunbeam naps, gentle company, relaxed evenings.' },
+      { value: 'Moderate', title: 'Balanced & sociable', desc: 'Daily play bursts paired with cosy lap time.' },
+      { value: 'High', title: 'Playful & athletic', desc: 'Climbing, interactive wand games, curious explorer.' },
+    ],
+  },
+  {
+    key: 'coat',
+    eyebrow: 'STEP 2 OF 6 · COAT STYLE',
+    question: 'Do you have a coat length preference?',
+    options: [
+      { value: 'Short', title: 'Short or hairless', desc: 'Sleek coats or velvety minimal-shedding skin.' },
+      { value: 'Long', title: 'Plush, medium or long', desc: 'Flowing ruffs, bushy tails, and silky fur.' },
+      { value: 'Any', title: 'Open to any coat', desc: 'Temperament matters more than fur length.' },
+    ],
+  },
+  {
+    key: 'grooming',
+    eyebrow: 'STEP 3 OF 6 · GROOMING ROUTINE',
+    question: 'How much weekly coat care fits your routine?',
+    options: [
+      { value: 'Low', title: 'Quick weekly brush', desc: 'Minimal upkeep and easy maintenance.' },
+      { value: 'Moderate', title: 'A few calm sessions', desc: '2–3 brushing rituals each week.' },
+      { value: 'High', title: 'Dedicated daily care', desc: 'Happy to comb daily or do routine skin care.' },
+    ],
+  },
+  {
+    key: 'home',
+    eyebrow: 'STEP 4 OF 6 · LIVING SPACE',
+    question: 'What best describes your home?',
+    options: [
+      { value: 'Apartment', title: 'Apartment or compact home', desc: 'Indoor shelves, sunny windows, cosy footprint.' },
+      { value: 'House', title: 'Larger house', desc: 'Multiple rooms, stairs, and room for tall cat trees.' },
+    ],
+  },
+  {
+    key: 'company',
+    eyebrow: 'STEP 5 OF 6 · SCHEDULE',
+    question: 'How often is someone around during the day?',
+    options: [
+      { value: 'HomeOften', title: 'Home often / hybrid', desc: 'Plenty of companionship and mid-day check-ins.' },
+      { value: 'Busy', title: 'Busy weekdays', desc: 'Needs a cat comfortable with quiet solo hours.' },
+    ],
+  },
+  {
+    key: 'family',
+    eyebrow: 'STEP 6 OF 6 · HOUSEHOLD VIBE',
+    question: 'Who shares your space?',
+    options: [
+      { value: 'Family', title: 'Lively family or guests', desc: 'Children, visitors, or cat-friendly pets.' },
+      { value: 'Quiet', title: 'Peaceful & low-key', desc: 'Calm adults who enjoy serene routines.' },
+    ],
+  },
+]
+
+function scoreBreed(b: Breed, a: Answers): { breed: Breed; percent: number; reasons: string[] } {
   let score = 0
+  const maxScore = 13
   const reasons: string[] = []
 
   if (b.activity === a.energy) {
     score += 3
-    reasons.push(`matches your preferred ${a.energy.toLowerCase()} activity rhythm`)
+    reasons.push(`matches your ${a.energy.toLowerCase()} activity rhythm`)
   } else if (b.activity === 'Moderate') {
-    score += 1
+    score += 1.5
   }
 
   if (a.coat === 'Any') {
-    score += 1
+    score += 2
   } else if (a.coat === 'Short' && (b.coat === 'Short' || b.coat === 'Hairless')) {
     score += 2
-    reasons.push(`has a ${b.coat.toLowerCase()} coat`)
+    reasons.push(`features a ${b.coat.toLowerCase()} coat`)
   } else if (a.coat === 'Long' && (b.coat === 'Long' || b.coat === 'Medium')) {
     score += 2
-    reasons.push(`has a lush ${b.coat.toLowerCase()} coat`)
+    reasons.push(`has a plush ${b.coat.toLowerCase()} coat`)
   }
 
-  if (a.grooming === 'High' || b.grooming === a.grooming || (a.grooming === 'Moderate' && b.grooming === 'Low')) {
+  if (
+    a.grooming === 'High' ||
+    b.grooming === a.grooming ||
+    (a.grooming === 'Moderate' && b.grooming === 'Low')
+  ) {
     score += 2
     reasons.push(`fits your ${a.grooming.toLowerCase()} grooming comfort`)
   }
@@ -51,191 +125,188 @@ function scoreBreed(b: Breed, a: Answers): { breed: Breed; score: number; reason
     score += 2
     reasons.push('adapts comfortably to apartment living')
   } else if (a.home === 'House') {
-    score += 1
+    score += 2
+    reasons.push('thrives with space to roam and climb')
   }
 
   if (a.company === 'Busy' && (b.temperament.includes('Independent') || b.activity === 'Low')) {
     score += 2
-    reasons.push('handles quiet solo hours more comfortably')
-  } else if (a.company === 'HomeOften' && (b.temperament.includes('Social') || b.temperament.includes('Affectionate'))) {
+    reasons.push('handles quiet solo hours comfortably')
+  } else if (a.company === 'HomeOften' && b.traits.affection >= 4) {
     score += 2
-    reasons.push('loves regular human company')
+    reasons.push('loves frequent human companionship')
+  } else {
+    score += 1
   }
 
   if (a.family === 'Family' && b.familyFriendly) {
+    score += 2
+    reasons.push('known for warm family compatibility')
+  } else if (a.family === 'Quiet' && b.traits.vocality <= 3) {
+    score += 2
+    reasons.push('suits a serene, peaceful household')
+  } else {
     score += 1
-    reasons.push('is widely regarded as family-friendly')
   }
 
-  return { breed: b, score, reasons }
+  const percent = Math.min(99, Math.max(58, Math.round((score / maxScore) * 100)))
+  return { breed: b, percent, reasons }
 }
 
 export default function BreedFinder() {
+  const { savedBreeds, toggleSavedBreed, compareIds, toggleCompare } = useWhisker()
   const [answers, setAnswers] = useState<Answers>(defaultAnswers)
+  const [step, setStep] = useState(0)
   const [showResults, setShowResults] = useState(false)
 
-  const ranked = breeds
+  const currentStep = STEPS[step]
+  const results = breeds
     .map((b) => scoreBreed(b, answers))
-    .sort((x, y) => y.score - x.score)
+    .sort((a, b) => b.percent - a.percent)
+    .slice(0, 3)
 
-  const topMatches = ranked.slice(0, 3)
+  const selectOption = (value: string) => {
+    setAnswers((curr) => ({ ...curr, [currentStep.key]: value }))
+  }
+
+  const next = () => {
+    if (step < STEPS.length - 1) setStep((s) => s + 1)
+    else setShowResults(true)
+  }
+
+  const restart = () => {
+    setAnswers(defaultAnswers)
+    setStep(0)
+    setShowResults(false)
+  }
 
   return (
     <div className="container page-wrap">
       <div className="page-hero">
-        <span className="eyebrow">BREED MATCHER</span>
-        <h1>Find your <em>feline match</em></h1>
+        <span className="eyebrow">INTERACTIVE QUIZ · 6 QUESTIONS</span>
+        <h1>
+          Find your <em>feline match</em>
+        </h1>
         <p className="lead">
-          Tell us about your home and daily rhythm. Every individual cat has its own personality,
-          so treat these suggestions as a helpful starting point rather than a guarantee.
+          Tell us a little about your home and daily rhythm. We’ll recommend three breeds from our
+          encyclopedia and explain why each one aligns.
         </p>
       </div>
 
-      <div className="finder-grid">
-        <div className="editorial-card">
-          <span className="eyebrow">1. ENERGY LEVEL</span>
-          <h3>Do you prefer an active or relaxed cat?</h3>
-          <div className="option-row">
-            {(['Low', 'Moderate', 'High'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={answers.energy === v ? 'picker-chip active' : 'picker-chip'}
-                onClick={() => setAnswers({ ...answers, energy: v })}
-              >
-                {v === 'Low' ? 'Relaxed & calm' : v === 'Moderate' ? 'Balanced play & naps' : 'Active & playful'}
-              </button>
-            ))}
+      {!showResults ? (
+        <section className="editorial-card wizard-card">
+          <div className="wizard-progress-track" aria-hidden="true">
+            <div
+              className="wizard-progress-fill"
+              style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+            />
           </div>
-        </div>
 
-        <div className="editorial-card">
-          <span className="eyebrow">2. DAILY TIME</span>
-          <h3>How much time are you usually at home?</h3>
-          <div className="option-row">
+          <span className="eyebrow">{currentStep.eyebrow}</span>
+          <h2>{currentStep.question}</h2>
+
+          <div className="wizard-options">
+            {currentStep.options.map((opt) => {
+              const active = answers[currentStep.key] === opt.value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={active ? 'wizard-opt active' : 'wizard-opt'}
+                  onClick={() => selectOption(opt.value)}
+                >
+                  <strong>{opt.title}</strong>
+                  <span>{opt.desc}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="wizard-footer">
             <button
               type="button"
-              className={answers.company === 'HomeOften' ? 'picker-chip active' : 'picker-chip'}
-              onClick={() => setAnswers({ ...answers, company: 'HomeOften' })}
+              className="button button-light"
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+              disabled={step === 0}
             >
-              Home often / work from home
+              ← Back
             </button>
-            <button
-              type="button"
-              className={answers.company === 'Busy' ? 'picker-chip active' : 'picker-chip'}
-              onClick={() => setAnswers({ ...answers, company: 'Busy' })}
-            >
-              Out for regular work hours
-            </button>
-          </div>
-        </div>
-
-        <div className="editorial-card">
-          <span className="eyebrow">3. COAT PREFERENCE</span>
-          <h3>Do you prefer short or long fur?</h3>
-          <div className="option-row">
-            {(['Short', 'Long', 'Any'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={answers.coat === v ? 'picker-chip active' : 'picker-chip'}
-                onClick={() => setAnswers({ ...answers, coat: v })}
-              >
-                {v === 'Any' ? 'No preference' : `${v} coat`}
+            <div className="results-actions">
+              <button type="button" className="link-btn" onClick={() => setShowResults(true)}>
+                Skip to matches
               </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="editorial-card">
-          <span className="eyebrow">4. LIVING SPACE</span>
-          <h3>Do you live in an apartment or a house?</h3>
-          <div className="option-row">
-            {(['Apartment', 'House'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={answers.home === v ? 'picker-chip active' : 'picker-chip'}
-                onClick={() => setAnswers({ ...answers, home: v })}
-              >
-                {v}
+              <button type="button" className="button button-dark" onClick={next}>
+                {step === STEPS.length - 1 ? 'Reveal my matches →' : 'Continue →'}
               </button>
-            ))}
+            </div>
           </div>
-        </div>
-
-        <div className="editorial-card">
-          <span className="eyebrow">5. GROOMING ROUTINE</span>
-          <h3>How comfortable are you with regular brushing?</h3>
-          <div className="option-row">
-            {(['Low', 'Moderate', 'High'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={answers.grooming === v ? 'picker-chip active' : 'picker-chip'}
-                onClick={() => setAnswers({ ...answers, grooming: v })}
-              >
-                {v === 'Low' ? 'Minimal weekly care' : v === 'Moderate' ? 'A few times a week' : 'Happy with daily grooming'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="editorial-card">
-          <span className="eyebrow">6. HOUSEHOLD</span>
-          <h3>Who else shares your home?</h3>
-          <div className="option-row">
-            <button
-              type="button"
-              className={answers.family === 'Family' ? 'picker-chip active' : 'picker-chip'}
-              onClick={() => setAnswers({ ...answers, family: 'Family' })}
-            >
-              Children or other pets
-            </button>
-            <button
-              type="button"
-              className={answers.family === 'Quiet' ? 'picker-chip active' : 'picker-chip'}
-              onClick={() => setAnswers({ ...answers, family: 'Quiet' })}
-            >
-              Quiet adult household
+        </section>
+      ) : (
+        <section>
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">YOUR PERSONALISED SHORTLIST</span>
+              <h2>Top 3 breed matches</h2>
+            </div>
+            <button type="button" className="button button-light" onClick={restart}>
+              ↻ Retake quiz
             </button>
           </div>
-        </div>
-      </div>
 
-      <div style={{ marginTop: 28 }}>
-        <button type="button" className="button button-dark" onClick={() => setShowResults(true)}>
-          Reveal my breed matches →
-        </button>
-      </div>
-
-      {showResults && (
-        <section className="section-block">
-          <span className="eyebrow">YOUR TOP MATCHES</span>
-          <h2>Recommended breeds for your lifestyle</h2>
           <div className="breed-grid">
-            {topMatches.map(({ breed, reasons }, idx) => (
-              <article key={breed.id} className="breed-card">
-                <Link to={`/breeds/${breed.id}`} className="breed-card-media">
-                  <img src={breed.image} alt={breed.name} />
-                </Link>
-                <div className="breed-card-body">
-                  <span className="eyebrow">MATCH #{idx + 1}</span>
-                  <h3><Link to={`/breeds/${breed.id}`}>{breed.name}</Link></h3>
-                  <p>
-                    <strong>Why it fits:</strong>{' '}
-                    {reasons.length > 0 ? reasons.slice(0, 3).join('; ') : breed.tagline}.
-                  </p>
-                  <Link to={`/breeds/${breed.id}`} className="text-link">
-                    Explore {breed.name} profile →
+            {results.map(({ breed, percent, reasons }, idx) => {
+              const isSaved = savedBreeds.includes(breed.id)
+              const inCompare = compareIds.includes(breed.id)
+              return (
+                <article key={breed.id} className="breed-card match-card">
+                  <Link to={`/breeds/${breed.id}`} className="breed-card-media">
+                    <CatImage
+                      src={breed.image}
+                      fallbackSrc={breed.fallbackImage}
+                      alt={breed.name}
+                    />
+                    <span className="match-badge">
+                      #{idx + 1} · {percent}% Match
+                    </span>
                   </Link>
-                </div>
-              </article>
-            ))}
+                  <div className="breed-card-body">
+                    <div className="card-meta-row">
+                      <span className="eyebrow">{breed.origin}</span>
+                      <button
+                        type="button"
+                        className={isSaved ? 'heart-btn saved' : 'heart-btn'}
+                        onClick={() => toggleSavedBreed(breed.id)}
+                        aria-label={isSaved ? `Unsave ${breed.name}` : `Save ${breed.name}`}
+                      >
+                        {isSaved ? '♥' : '♡'}
+                      </button>
+                    </div>
+                    <h3>
+                      <Link to={`/breeds/${breed.id}`}>{breed.name}</Link>
+                    </h3>
+                    <p>{breed.summary}</p>
+                    <ul className="match-reasons">
+                      {reasons.slice(0, 3).map((r) => (
+                        <li key={r}>✓ {r}</li>
+                      ))}
+                    </ul>
+                    <div className="card-footer-actions">
+                      <Link to={`/breeds/${breed.id}`} className="text-link">
+                        Full profile →
+                      </Link>
+                      <button
+                        type="button"
+                        className={inCompare ? 'mini-btn active' : 'mini-btn'}
+                        onClick={() => toggleCompare(breed.id)}
+                      >
+                        {inCompare ? '✓ Compare' : '+ Compare'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
           </div>
-          <p className="muted-small" style={{ marginTop: 18 }}>
-            Note: Breed tendencies describe averages—individual cats (and wonderful mixed-breed shelter cats) vary widely in personality.
-          </p>
         </section>
       )}
     </div>

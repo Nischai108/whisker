@@ -1,4 +1,4 @@
-export type CareGuide = {
+export interface CareGuide {
   id: string
   category:
     | 'Nutrition'
@@ -11,51 +11,48 @@ export type CareGuide = {
     | 'Home safety'
     | 'Exercise'
   title: string
+  reviewedDate: string
   summary: string
   image: string
-  reviewedDate: string
+  fallbackImage: string
   steps: string[]
   quickTips: string[]
   warning: string
   references: string[]
 }
 
-export type JournalArticle = {
+export interface JournalArticle {
   id: string
-  collection:
-    | 'Understanding your cat'
-    | 'Kitten diaries'
-    | 'Cat behaviour explained'
-    | 'Nutrition and wellness'
-    | 'Indoor cat enrichment'
-    | 'Adoption and responsible ownership'
   title: string
   subtitle: string
+  collection: string
   author: string
   date: string
   readTime: string
   image: string
+  fallbackImage: string
   toc: string[]
   sections: { heading: string; body: string }[]
 }
 
-export type CommunityComment = {
+export interface CommunityComment {
   id: string
   author: string
   text: string
   time: string
 }
 
-export type CommunityPost = {
+export interface CommunityPost {
   id: string
   author: string
   handle: string
   breedTag: string
-  image: string
   caption: string
-  createdAt: string
+  image: string
+  fallbackImage: string
   likes: number
-  liked: boolean
+  liked?: boolean
+  createdAt: string
   comments: CommunityComment[]
 }
 
@@ -63,283 +60,337 @@ export const careGuides: CareGuide[] = [
   {
     id: 'nutrition-hydration',
     category: 'Nutrition',
-    title: 'Balanced Meals & Daily Hydration',
-    summary: 'How to structure species-appropriate feeding routines and encourage healthy water intake.',
-    image: 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=900',
-    reviewedDate: 'November 2026',
+    title: 'Balanced Feline Nutrition & Everyday Hydration',
+    reviewedDate: 'October 2026',
+    summary:
+      'Cats are obligate carnivores whose bodies rely on animal-based protein, taurine, and steady moisture intake.',
+    image: 'https://images.unsplash.com/photo-1589883661923-6476cb0ae9f2?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Choose a complete and balanced cat food formulated for your cat’s life stage (kitten, adult, or senior).',
-      'Measure daily portions rather than free-feeding endlessly to maintain an ideal body condition.',
-      'Incorporate wet food or a stainless-steel/ceramic water fountain placed away from the litter tray.',
-      'Transition between foods gradually over 7–10 days to avoid stomach upset.',
+      'Choose a complete and balanced diet matched to life stage (kitten, adult, or senior).',
+      'Include wet food daily to naturally boost water intake and support urinary health.',
+      'Place wide ceramic or stainless-steel water bowls away from food and litter trays.',
+      'Measure daily calories to keep a healthy waist—use puzzle feeders for dry kibble.',
     ],
     quickTips: [
-      'Wide, shallow ceramic bowls help prevent whisker fatigue.',
-      'Place water stations in quiet spots separate from food bowls.',
+      'Many cats drink noticeably more from a quiet ceramic water fountain.',
+      'Transition to any new food slowly over 7–10 days to avoid stomach upset.',
     ],
-    warning: 'Never feed onions, garlic, grapes, raisins, chocolate, xylitol, or cooked bones. Sudden appetite loss lasting over 24 hours warrants veterinary advice.',
-    references: ['International Cat Care — Feeding Guides', 'WSAVA Global Nutrition Guidelines'],
+    warning:
+      'Never feed onions, garlic, grapes, raisins, chocolate, xylitol, or cooked bones. Sudden appetite loss lasting over 24 hours warrants a veterinary check.',
+    references: [
+      'WSAVA Global Nutrition Guidelines',
+      'International Cat Care (iCatCare) Feeding Advice',
+    ],
   },
   {
     id: 'grooming-rituals',
     category: 'Grooming',
-    title: 'Brushing, Nails & Dental Care',
-    summary: 'Turn coat care and nail trims into calm, predictable bonding sessions.',
-    image: 'https://images.unsplash.com/photo-1516750105099-4b8a83e217ee?w=900',
-    reviewedDate: 'November 2026',
+    title: 'Calm Brushing, Coat Care & Nail Trims',
+    reviewedDate: 'October 2026',
+    summary:
+      'Turning coat care into a five-minute, treat-paired ritual reduces hairballs, prevents matting, and helps you spot skin changes early.',
+    image: 'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1511044568932-338cba0ad803?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Brush in the direction of hair growth for 3–5 minutes using a slicker brush or steel comb suited to coat length.',
-      'Reward calm behaviour with treats so grooming builds positive associations.',
-      'Trim only the clear sharp tip of each claw every 2–3 weeks, avoiding the pink quick.',
-      'Introduce cat-safe enzymatic toothpaste slowly on a finger brush for dental wellness.',
+      'Start when your cat is sleepy and relaxed, stroking the cheeks before introducing the brush.',
+      'Use a rubber grooming glove for shorthairs and a wide-tooth metal comb for medium/long coats.',
+      'Trim only the clear curved tip of each claw every 2–3 weeks, avoiding the pink quick.',
+      'Finish every session with praise and a favourite lickable treat.',
     ],
     quickTips: [
-      'Groom right after a play session or meal when your cat is naturally sleepy.',
-      'Longhaired breeds benefit from checking behind ears and armpits for early knots.',
+      'Brush in the direction of fur growth and pause immediately if the tail flicks sharply.',
+      'Check behind ears, armpits, and trousers—those areas mat first on longhaired breeds.',
     ],
-    warning: 'Never use scissors to cut tight mats close to the skin—cat skin is thin and easily nicked. Ask a vet or professional groomer for help.',
-    references: ['AAFP Feline Grooming & Handling Resources'],
+    warning:
+      'Never use scissors to cut tight mats close to a cat’s delicate skin—ask a veterinarian or feline groomer to safely clip them.',
+    references: [
+      'AAFP Feline-Friendly Handling Guidelines',
+      'International Cat Care Coat Maintenance',
+    ],
   },
   {
     id: 'preventive-health',
     category: 'Health',
-    title: 'Preventive Care & Early Warning Signs',
-    summary: 'Cats hide discomfort instinctively. Learn what routine checkups and subtle red flags look like.',
-    image: 'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7?w=900',
-    reviewedDate: 'November 2026',
+    title: 'Preventive Checkups & Subtle Illness Signs',
+    reviewedDate: 'October 2026',
+    summary:
+      'Cats instinctively hide discomfort. Knowing their normal habits helps you partner early with a veterinarian.',
+    image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Schedule annual wellness exams (or twice yearly for senior cats over 10).',
-      'Keep core vaccinations, microchip details, and parasite prevention current with your veterinarian.',
-      'Monitor daily litter box output, appetite, water intake, and grooming habits.',
-      'Keep a calm carrier out in the living room so vet travel feels less stressful.',
+      'Schedule annual wellness exams (and twice-yearly visits for cats aged 10+).',
+      'Keep vaccinations, microchip registration, and parasite prevention current.',
+      'Track subtle baseline habits: daily water consumption, litter output, and jump height.',
+      'Leave the carrier out as a cosy bed so vet travel feels far less stressful.',
     ],
     quickTips: [
-      'Weigh your cat monthly at home to spot gradual weight changes early.',
-      'Photograph unusual skin spots or posture changes to show your vet.',
+      'A spritz of feline facial pheromone inside the carrier 15 minutes before departure helps calm nerves.',
+      'Photograph unusual skin spots or episodes to show your vet clearly.',
     ],
-    warning: 'Straining in the litter box with little or no urine, open-mouth panting, sudden collapse, or repeated vomiting are urgent veterinary emergencies.',
-    references: ['AAFP / AAHA Feline Life Stage Guidelines'],
+    warning:
+      'Open-mouth panting at rest, repeated straining in the litter box without urine, or sudden lethargy are urgent emergencies—contact an emergency vet right away.',
+    references: [
+      'AAHA / AAFP Feline Life Stage Guidelines',
+      'Cornell Feline Health Center',
+    ],
   },
   {
     id: 'behaviour-body-language',
     category: 'Behaviour',
-    title: 'Understanding Scratching, Hiding & Vocalising',
-    summary: 'Decode everyday feline behaviours as communication rather than "misbehaviour."',
-    image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=900',
+    title: 'Reading Feline Body Language & Stress Signals',
     reviewedDate: 'October 2026',
+    summary:
+      'From tail posture to ear angles, cats constantly share how safe, playful, or overwhelmed they feel.',
+    image: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Place tall, sturdy sisal scratching posts near sleeping spots and entryways—not hidden in corners.',
-      'Respect hiding spots as decompression zones; never drag a nervous cat out.',
-      'Redirect play-biting immediately onto a long wand toy or kicker plush, never bare hands.',
-      'Rule out pain or medical stress with a vet whenever behaviour shifts suddenly.',
+      'Look for the "question-mark tail" upright greeting—a warm sign of friendly trust.',
+      'Respect swishing tails, flattened "airplane ears", and skin ripples by pausing petting.',
+      'Offer choice: hold a relaxed finger near nose level and let your cat initiate cheek rubs.',
+      'Provide high retreats and hiding boxes so cats can decompress undisturbed.',
     ],
     quickTips: [
-      'A tail held high with a gentle question-mark curve signals a friendly greeting.',
-      'Flattened ears and a rapidly lashing tail mean your cat needs space.',
+      'Most cats love gentle scratches around the cheeks, chin, and base of the ears—and dislike belly rubs.',
+      'Slow blinking across the room lowers tension with shy cats.',
     ],
-    warning: 'Punishment or water sprays increase fear and can worsen scratching or litter avoidance.',
-    references: ['International Cat Care — Feline Behaviour'],
+    warning:
+      'Sudden litter avoidance or uncharacteristic hiding often points to medical pain rather than "spite"—always rule out health causes with a vet.',
+    references: [
+      'International Cat Care Behaviour Resources',
+      'University of Sussex Feline Communication Studies',
+    ],
   },
   {
-    id: 'training-routines',
+    id: 'positive-training',
     category: 'Training',
-    title: 'Litter Setup, Socialisation & Clicker Basics',
-    summary: 'Set up your home for effortless litter habits and positive-reinforcement learning.',
-    image: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=900',
+    title: 'Gentle Clicker Training & Scratching Redirection',
     reviewedDate: 'October 2026',
+    summary:
+      'Yes, cats love learning! Short, reward-based sessions build confidence and redirect scratching onto posts you actually like.',
+    image: 'https://images.unsplash.com/photo-1513245543132-31f507417b26?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Follow the golden litter rule: one box per cat, plus one extra, in quiet accessible locations.',
-      'Scoop daily and refresh unscented clumping litter regularly.',
-      'Use short 3-minute clicker sessions with tiny high-value treats to teach carrier entry or "sit."',
-      'Introduce new visitors or pets gradually using scent swapping before face-to-face meetings.',
+      'Keep sessions brief (2–3 minutes) using tiny, high-value treats right before a meal.',
+      'Place tall, sturdy sisal scratching posts beside sofas and sleeping spots.',
+      'Click or say "yes" the instant your cat touches the target or scratches the post, then reward.',
+      'Redirect unwanted jumping calmly onto an approved nearby perch.',
     ],
     quickTips: [
-      'Most cats prefer large, uncovered boxes at least 1.5× their body length.',
-      'End every training session on a quick win.',
+      'Cats stretch fully while scratching—choose posts at least 80 cm tall that never wobble.',
+      'Offer both vertical posts and horizontal cardboard scratchers to match preferences.',
     ],
-    warning: 'Sudden litter box avoidance should always be checked by a vet to rule out urinary tract discomfort.',
-    references: ['AAFP House-Soiling Guidelines'],
+    warning:
+      'Avoid spray bottles or shouting—punishment damages trust and increases anxiety without teaching what to do instead.',
+    references: [
+      'IAABC Feline Training Principles',
+      'AAFP Environmental Needs Guidelines',
+    ],
   },
   {
     id: 'kitten-first-weeks',
     category: 'Kitten care',
-    title: 'The First Weeks With a New Kitten',
-    summary: 'Create a safe basecamp, build confidence, and support healthy early development.',
-    image: 'https://images.unsplash.com/photo-1595433707802-6b2626ef1c91?w=900',
-    reviewedDate: 'November 2026',
+    title: 'Welcoming a Kitten: The First Calm Weeks',
+    reviewedDate: 'October 2026',
+    summary:
+      'Starting in one cosy sanctuary room helps kittens build litter confidence, social trust, and safe play habits.',
+    image: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Start your kitten in one quiet, kitten-proofed room with bed, water, food, and low-sided litter tray.',
-      'Book an initial veterinary checkup within the first week for vaccinations and deworming schedules.',
-      'Offer frequent small meals of kitten-formulated food to support rapid growth.',
-      'Handle paws, ears, and carrier gently every day so adult care feels effortless.',
+      'Set up a quiet base room with a shallow, unscented litter tray, warm bed, water, and kitten food.',
+      'Schedule an early vet visit for vaccines, deworming, and spay/neuter planning.',
+      'Use wand toys—never bare fingers—for wrestling play so kittens learn gentle manners.',
+      'Gradually introduce new rooms, calm sounds, and gentle paw handling.',
     ],
     quickTips: [
-      'Tuck away electrical cords, blind drawstrings, and small hair ties.',
-      'Two kittens often entertain each other and learn gentle bite inhibition.',
+      'Feed 3 to 4 small kitten-formulated meals daily to match rapid growth.',
+      'Secure blind cords, loose threads, and tiny choking hazards before exploring.',
     ],
-    warning: 'Young kittens can become chilled or dehydrated quickly; consult a vet promptly if a kitten seems lethargic or refuses food.',
-    references: ['International Cat Care — Kitten Care'],
+    warning:
+      'Never give cow’s milk to kittens—most are lactose intolerant and need proper kitten formula or balanced kitten food.',
+    references: ['AAFP Kitten Care Guide', 'Kitten Lady / Veterinary Paediatric Guidance'],
   },
   {
-    id: 'senior-comfort',
+    id: 'senior-cat-comfort',
     category: 'Senior cats',
-    title: 'Comfort & Mobility for Senior Cats',
-    summary: 'Thoughtful home adjustments that keep older cats confident, warm, and engaged.',
-    image: 'https://images.unsplash.com/photo-1511044568932-338cba0ad803?w=900',
-    reviewedDate: 'November 2026',
+    title: 'Caring for Senior Cats (10+ Years)',
+    reviewedDate: 'October 2026',
+    summary:
+      'Thoughtful home tweaks—warm beds, low-entry trays, and joint-friendly steps—make golden years deeply comfortable.',
+    image: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1511044568932-338cba0ad803?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Add low-entry litter boxes so stiff joints do not have to climb high rims.',
-      'Place padded steps or ramps beside favourite beds and sunny window ledges.',
-      'Keep food, water, and warm orthopaedic beds on the main floor.',
-      'Schedule bi-annual senior vet visits to monitor kidneys, thyroid, teeth, and blood pressure.',
+      'Switch to low-sided litter trays so stiff hips never have to climb high walls.',
+      'Place plush steps or ottoman ramps beside favourite beds and sunny windowsills.',
+      'Book senior vet checkups every 6 months including blood pressure and kidney panels.',
+      'Slightly warm wet meals to boost aroma if appetite dips.',
     ],
     quickTips: [
-      'Night-lights help older cats with dimming vision navigate hallways.',
-      'Gentle daily brushing helps seniors who can no longer twist to reach their lower back.',
+      'Night-lights in hallways help older cats whose night vision is fading.',
+      'Gentle brushing replaces grooming hard-to-reach lower backs.',
     ],
-    warning: 'Hesitating before jumping is often a sign of treatable arthritis rather than "just slowing down"—talk to your veterinarian.',
-    references: ['AAFP Senior Care Guidelines'],
+    warning:
+      'Increased thirst, weight loss despite good appetite, or hesitating before jumping are common treatable senior conditions—never dismiss them as "just old age".',
+    references: ['AAFP Senior Care Guidelines', 'International Cat Care Senior Checklist'],
   },
   {
-    id: 'home-safety',
+    id: 'home-safety-plants',
     category: 'Home safety',
-    title: 'Toxic Plants & Everyday Household Hazards',
-    summary: 'An essential room-by-room safety checklist for indoor cat homes.',
-    image: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?w=900',
-    reviewedDate: 'November 2026',
+    title: 'Cat-Proofing Your Home & Toxic Plant Checklist',
+    reviewedDate: 'October 2026',
+    summary:
+      'A quick room-by-room sweep eliminates the most common household hazards before curious paws investigate.',
+    image: 'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Remove true lilies (Lilium and Hemerocallis species) completely—even pollen or vase water is hazardous.',
-      'Store human medications, essential oils, cleaning sprays, and string/yarn in latched cupboards.',
-      'Secure tilt-and-turn windows and balconies with pet-safe mesh screens.',
-      'Choose cat-safe houseplants such as spider plants, parlour palms, or cat grass.',
+      'Audit all houseplants and bouquets—keep spider plants, calatheas, and cat grass instead.',
+      'Store human medications, essential oil diffusers, and cleaning sprays inside latched cabinets.',
+      'Fit sturdy mesh screens on upper-floor windows and balconies.',
+      'Tuck away ribbon, hair ties, yarn, and dental floss immediately after use.',
     ],
     quickTips: [
-      'Check bouquet labels before bringing cut flowers indoors.',
-      'Keep laundry machine doors closed and always check inside before running a cycle.',
+      'Always check inside washing machines and dryers before closing the door.',
+      'Keep your vet’s number and local 24-hour emergency clinic saved in your phone.',
     ],
-    warning: 'If you suspect your cat chewed a toxic plant or swallowed string or medication, contact a veterinarian or animal poison helpline immediately.',
-    references: ['ASPCA Toxic and Non-Toxic Plants List'],
+    warning:
+      'True lilies (Easter, Asiatic, Tiger, Daylilies) are severely toxic to cat kidneys—even grooming a speck of pollen or drinking vase water is an emergency.',
+    references: ['ASPCA Animal Poison Control Plant Database', 'Pet Poison Helpline'],
   },
   {
-    id: 'indoor-exercise',
+    id: 'indoor-exercise-enrichment',
     category: 'Exercise',
-    title: 'Play, Climbing & Indoor Enrichment',
-    summary: 'Channel natural hunting instincts into joyful daily movement.',
-    image: 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=900',
-    reviewedDate: 'November 2026',
+    title: 'Indoor Play & Hunting-Cycle Enrichment',
+    reviewedDate: 'October 2026',
+    summary:
+      'Mirroring a cat’s natural stalk-chase-catch-eat-groom-sleep rhythm turns restless midnight zoomies into calm satisfaction.',
+    image: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=1000&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=85',
     steps: [
-      'Run two 10–15 minute wand-toy sessions daily following the hunt–catch–eat–sleep cycle.',
-      'Rotate toys weekly so familiar favourites feel new again.',
-      'Use puzzle feeders or snuffle mats for a portion of dry kibble.',
-      'Create vertical pathways with wall shelves, sturdy cat trees, and window hammocks.',
+      'Schedule two 10–15 minute wand-toy play sessions daily, especially before evening dinner.',
+      'Move the wand like real prey—darting behind cushions and pausing—then let your cat catch it.',
+      'Rotate 3–4 small toys each week so familiar objects feel freshly exciting.',
+      'Offer vertical cat shelves and a clear window perch facing birds or trees.',
     ],
     quickTips: [
-      'Move wand toys like prey—darting behind corners and pausing—rather than waving them in mid-air.',
-      'Always let your cat catch the toy at the end of a laser session by tossing a plush mouse.',
+      'Serve dinner right after evening play to cue a peaceful overnight sleep.',
+      'Cardboard boxes with paper crinkles make endlessly popular DIY foraging stations.',
     ],
-    warning: 'Put away wand toys with strings or feathers after supervised play so they cannot be chewed and swallowed.',
-    references: ['AAFP Environmental Needs Guidelines'],
+    warning:
+      'If using a laser pointer, always end the game by landing the dot on a physical toy your cat can catch so they avoid frustration.',
+    references: ['AAFP Indoor Cat Initiative', 'Ohio State Indoor Pet Initiative'],
   },
 ]
 
 export const journalArticles: JournalArticle[] = [
   {
-    id: 'art-of-slow-blink',
-    collection: 'Cat behaviour explained',
-    title: 'The Quiet Grammar of the Slow Blink',
-    subtitle: 'Why softened eyes, relaxed ears, and unhurried pauses are the surest way to earn a cat’s trust.',
-    author: 'Clara Bennett',
-    date: 'December 2, 2026',
-    readTime: '4 min read',
-    image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1100',
-    toc: ['Why cats watch our eyes', 'How to offer a slow blink', 'Reading the full body'],
-    sections: [
-      {
-        heading: 'Why cats watch our eyes',
-        body: 'In feline social language, an unbroken stare can feel confrontational. By contrast, narrowing the eyes and gently closing them signals that you feel safe and mean no harm.',
-      },
-      {
-        heading: 'How to offer a slow blink',
-        body: 'Sit comfortably at a relaxed distance, wait until your cat glances your way, soften your gaze, and close your eyes for a slow count of two before opening them again. Many cats answer with a blink of their own.',
-      },
-      {
-        heading: 'Reading the full body',
-        body: 'Pair eye cues with posture: loose whiskers, forward-facing ears, and a gently tucked tail confirm your cat is relaxed and open to quiet company.',
-      },
-    ],
-  },
-  {
-    id: 'designing-vertical-apartment',
-    collection: 'Indoor cat enrichment',
-    title: 'Designing a Calm, Vertical Apartment for Indoor Cats',
-    subtitle: 'How wall shelves, sunlit window perches, and clever hiding nooks double your cat’s world without cluttering yours.',
-    author: 'Nikhil Rao',
-    date: 'November 24, 2026',
+    id: 'art-slow-blink',
+    title: 'The Quiet Architecture of Trust: Why Slow Blinking Works',
+    subtitle:
+      'How softening your gaze, respecting personal space, and listening to subtle ear angles builds an unshakeable bond.',
+    collection: 'Behaviour & Bonding',
+    author: 'Clara Whitfield',
+    date: 'October 14, 2026',
     readTime: '5 min read',
-    image: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=1100',
-    toc: ['Think in layers, not square metres', 'The window-theatre rule', 'Blending cat furniture with warm interiors'],
+    image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1200&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=1000&q=85',
+    toc: [
+      'The gaze that disarms',
+      'Listening to the micro-signals',
+      'Creating a ritual of consent',
+    ],
     sections: [
       {
-        heading: 'Think in layers, not square metres',
-        body: 'Cats experience a room in three dimensions. A single sturdy bookshelf cleared on the top tier or two staggered wall ledges instantly creates a highway above foot traffic.',
+        heading: 'The gaze that disarms',
+        body: 'In the feline world, a fixed, unblinking stare feels intrusive—even predatory. When a cat narrows its eyes into gentle crescents and slowly closes them while facing you, it is offering one of the clearest signals of relaxation in nature. Behavioural researchers have confirmed that cats are noticeably more likely to approach an unfamiliar person who offers slow blinks first.',
       },
       {
-        heading: 'The window-theatre rule',
-        body: 'A cushioned perch beside a safe, screened window provides hours of low-stress mental stimulation—birds, drifting leaves, and afternoon sunbeams.',
+        heading: 'Listening to the micro-signals',
+        body: 'Cats rarely escalate without whispering first. A subtle twitch at the tip of the tail, a slight pivot of the ears sideways, or a quick lip lick tells you the sensory bucket is nearly full. Honouring those tiny cues teaches your cat that you are a trustworthy reader—and ironically encourages them to stay on your lap far longer.',
       },
       {
-        heading: 'Blending cat furniture with warm interiors',
-        body: 'Natural sisal rope, bentwood trees, and washable linen cushions age gracefully and invite your cat to scratch where they are supposed to.',
+        heading: 'Creating a ritual of consent',
+        body: 'Next time your cat curls up beside you, try the three-second pause: offer a few gentle cheek strokes, pause your hand, and see whether they lean back in for more. That simple check-in transforms everyday affection into a warm two-way conversation.',
       },
     ],
   },
   {
-    id: 'sleep-positions-decoded',
-    collection: 'Understanding your cat',
-    title: 'Loaf, Croissant, or Belly-Up: What Cat Sleep Poses Tell Us',
-    subtitle: 'A light-hearted field guide to feline nap architecture and room temperature comfort.',
-    author: 'Maya Lin',
-    date: 'November 15, 2026',
-    readTime: '4 min read',
-    image: 'https://images.unsplash.com/photo-1511044568932-338cba0ad803?w=1100',
-    toc: ['The tucked loaf', 'The curled croissant', 'The sprawled sunbeam'],
-    sections: [
-      {
-        heading: 'The tucked loaf',
-        body: 'Paws folded neatly underneath means your cat is relaxed and conserving warmth while staying ready to spring up if a treat bag rustles.',
-      },
-      {
-        heading: 'The curled croissant',
-        body: 'Tail wrapped around the nose is classic heat conservation—often a gentle hint that the room is a touch cool or draughty.',
-      },
-      {
-        heading: 'The sprawled sunbeam',
-        body: 'Sleeping belly-up shows deep trust in the surrounding environment—though remember, an exposed belly is usually a compliment, not always an invitation for a belly rub.',
-      },
-    ],
-  },
-  {
-    id: 'responsible-adoption-checklist',
-    collection: 'Adoption and responsible ownership',
-    title: 'Before You Bring a Cat Home: The Honest 10-Minute Checklist',
-    subtitle: 'From rescue shelters to ethical breeders, how to prepare your schedule, budget, and home for a 15-year friendship.',
-    author: 'Whisker Editorial',
-    date: 'November 4, 2026',
+    id: 'art-indoor-sanctuary',
+    title: 'Designing a Calm, Cat-Friendly Apartment Without Losing Your Style',
+    subtitle:
+      'Thoughtful vertical highways, sunbeam perches, and discreet litter placement that look serene to human eyes too.',
+    collection: 'Living With Cats',
+    author: 'Hana Takahashi',
+    date: 'September 29, 2026',
     readTime: '6 min read',
-    image: 'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?w=1100',
-    toc: ['Match energy, not just aesthetics', 'Budgeting for preventive vet care', 'Setting up a calm arrival room'],
+    image: 'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7?auto=format&fit=crop&w=1200&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=1000&q=85',
+    toc: ['Think vertically, not just square footage', 'The three-zone rule', 'Textures cats adore'],
     sections: [
       {
-        heading: 'Match energy, not just aesthetics',
-        body: 'A striking coat catches the eye, but daily energy and grooming needs shape everyday happiness. Consider how much time you truly have for play and brushing.',
+        heading: 'Think vertically, not just square footage',
+        body: 'To a cat, a cosy one-bedroom apartment doubles in size the moment wall shelves, top-of-bookcase cushions, and window hammocks enter the picture. Elevated perches satisfy an innate desire to survey territory safely while leaving floor space uncluttered.',
       },
       {
-        heading: 'Budgeting for preventive vet care',
-        body: 'Beyond food and litter, plan ahead for annual checkups, vaccinations, dental hygiene, and an emergency veterinary buffer.',
+        heading: 'The three-zone rule',
+        body: 'Cats instinctively separate eating, drinking, and bathroom zones. Keep water stations in a quiet hallway or sunny living corner, food bowls in the kitchen, and open, airy litter trays in low-traffic spots with two clear exit routes.',
       },
       {
-        heading: 'Setting up a calm arrival room',
-        body: 'Give your new companion a quiet starter room for the first few days so they can explore the rest of your home at their own confident pace.',
+        heading: 'Textures cats adore',
+        body: 'Swap synthetic plush towers for natural woven sisal, raw timber shelves topped with wool felt pads, and washable cotton throws. Your home feels cohesive and warm—while giving your cat plenty of approved places to knead, stretch, and nap.',
+      },
+    ],
+  },
+  {
+    id: 'art-first-time-guide',
+    title: 'Adopting Your First Cat: What Actually Matters in Week One',
+    subtitle:
+      'Skip the impulse gadgets and focus on the quiet essentials that help a newly adopted cat exhale and settle in.',
+    collection: 'Adoption & Care',
+    author: 'Dr. Priya Nair, BVSc',
+    date: 'September 12, 2026',
+    readTime: '7 min read',
+    image: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=1200&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=85',
+    toc: ['Start small with a base camp', 'The 3-3-3 rhythm', 'When to book your first vet hello'],
+    sections: [
+      {
+        heading: 'Start small with a base camp',
+        body: 'Giving a shy new cat an entire house on day one can feel overwhelming. Begin with one serene room stocked with food, water, litter, a scratching post, and a cosy hideaway box. Sit nearby reading quietly so your cat learns your voice and scent at their own pace.',
+      },
+      {
+        heading: 'The 3-3-3 rhythm',
+        body: 'Many rescue cats follow an approximate rhythm: three days to decompress from the move, three weeks to learn household routines, and three months to feel fully rooted at home. Patience is the finest gift you can offer.',
+      },
+      {
+        heading: 'When to book your first vet hello',
+        body: 'Arrange a calm wellness visit within the first week or two to establish a health baseline, confirm microchip details, and review nutrition tailored to your cat’s age and coat.',
+      },
+    ],
+  },
+  {
+    id: 'art-twilight-zoomies',
+    title: 'Why Cats Come Alive at Dusk—and How to Sleep Through the Night',
+    subtitle:
+      'Understanding crepuscular rhythms so 3 a.m. hallway sprints become peaceful pre-bedtime rituals.',
+    collection: 'Feline Science',
+    author: 'Marcus Lindholm',
+    date: 'August 27, 2026',
+    readTime: '4 min read',
+    image: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=1200&q=85',
+    fallbackImage: 'https://images.unsplash.com/photo-1513245543132-31f507417b26?auto=format&fit=crop&w=1000&q=85',
+    toc: ['Built for twilight', 'Aligning the dinner clock', 'Gentle morning boundaries'],
+    sections: [
+      {
+        heading: 'Built for twilight',
+        body: 'Cats are crepuscular rather than strictly nocturnal—their eyesight and prey instincts evolved to peak at dawn and dusk. When an indoor cat naps all afternoon, all that stored spring-loaded energy bursts out right when humans turn off the lamps.',
+      },
+      {
+        heading: 'Aligning the dinner clock',
+        body: 'Ten minutes of energetic wand play followed immediately by your cat’s main evening meal mimics the wild hunt-eat-groom-sleep cycle. Most cats wash their paws and curl up right on schedule.',
+      },
+      {
+        heading: 'Gentle morning boundaries',
+        body: 'If your cat taps your nose at 5 a.m., an automatic timed feeder for breakfast breaks the link between waking you up and getting fed—preserving everyone’s beauty sleep.',
       },
     ],
   },
@@ -348,42 +399,42 @@ export const journalArticles: JournalArticle[] = [
 export const initialCommunityPosts: CommunityPost[] = [
   {
     id: 'post-1',
-    author: 'Hannah & Miso',
-    handle: '@miso_the_ragdoll',
-    breedTag: 'Ragdoll',
-    image: 'https://images.unsplash.com/photo-1511044568932-338cba0ad803?w=900',
-    caption: 'Sunday morning sunbeam inspection officially approved by Miso.',
-    createdAt: '2 hours ago',
+    author: 'Maya Lin',
+    handle: '@mayalin',
+    breedTag: 'Maine Coon',
+    caption: 'Bramble discovered the new sunlit shelf and immediately claimed editorial oversight of the living room.',
+    image: 'https://unsplash.com/photos/YqcVdYpjgLo/download?w=900',
+    fallbackImage: 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&w=900&q=85',
     likes: 42,
-    liked: false,
+    createdAt: '2 hours ago',
     comments: [
-      { id: 'c1', author: 'Aarav', text: 'Those blue eyes are unreal!', time: '1h ago' },
+      { id: 'c1', author: 'Theo', text: 'Those ear tufts are pure royalty!', time: '1h ago' },
     ],
   },
   {
     id: 'post-2',
-    author: 'Leo & Juniper',
-    handle: '@juniper_coon',
-    breedTag: 'Maine Coon',
-    image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=900',
-    caption: 'Bought a giant cat tree; Juniper still prefers the linen chair by the window.',
-    createdAt: 'Yesterday',
+    author: 'Oliver Bennett',
+    handle: '@oliverb',
+    breedTag: 'British Shorthair',
+    caption: 'Earl Grey supervising Sunday morning pour-over coffee with maximum roundness.',
+    image: 'https://unsplash.com/photos/y_DuRtp4MTo/download?w=900',
+    fallbackImage: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=900&q=85',
     likes: 68,
-    liked: false,
+    createdAt: '5 hours ago',
     comments: [
-      { id: 'c2', author: 'Elena', text: 'Classic Maine Coon energy.', time: '18h ago' },
+      { id: 'c2', author: 'Aisha', text: 'Perfect name for a British Blue!', time: '3h ago' },
     ],
   },
   {
     id: 'post-3',
-    author: 'Priya & Pippin',
-    handle: '@pippin_paws',
-    breedTag: 'British Shorthair',
-    image: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=900',
-    caption: 'Supervised my entire afternoon reading session from exactly 30 cm away.',
-    createdAt: '3 days ago',
-    likes: 51,
-    liked: false,
+    author: 'Nadia Patel',
+    handle: '@nadiap',
+    breedTag: 'Ragdoll',
+    caption: 'Mochi heard the treat jar open from two rooms away and teleported instantly.',
+    image: 'https://unsplash.com/photos/RY4-3jJV_So/download?w=900',
+    fallbackImage: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=85',
+    likes: 54,
+    createdAt: 'Yesterday',
     comments: [],
   },
 ]

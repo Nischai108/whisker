@@ -1,55 +1,65 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { initialCommunityPosts } from '../data/editorial'
-import type { CommunityComment, CommunityPost } from '../data/editorial'
-import { supabase } from '../lib/supabase'
+import type { CommunityPost } from '../data/editorial'
+import {
+  createCloudComment,
+  createCloudPost,
+  fetchCloudFeed,
+  isSupabaseConfigured,
+  updateCloudPostLikes,
+} from '../lib/supabaseRest'
 
-export type UserProfile = {
+export interface UserProfile {
   name: string
   handle: string
-  bio: string
   catName: string
+  bio: string
   joinedAt: string
 }
 
-type DbPostRow = {
-  id: string
-  author: string
-  handle: string
-  breed_tag: string
-  image: string
-  caption: string
-  likes: number
-  comments: CommunityComment[] | null
-  created_at: string
+export interface ArcadeScores {
+  pawPopBest: number
+  breedQuizBest: number
+  memoryBestMoves: number | null
+  triviaBest: number
 }
 
-type WhiskerContextValue = {
+interface WhiskerContextType {
+  theme: 'light' | 'dark'
+  toggleTheme: () => void
   savedBreeds: string[]
   toggleSavedBreed: (id: string) => void
   savedArticles: string[]
   toggleSavedArticle: (id: string) => void
-  recentlyViewed: string[]
-  markViewedBreed: (id: string) => void
   compareIds: string[]
   toggleCompare: (id: string) => void
+  setComparePreset: (ids: string[]) => void
   clearCompare: () => void
-  darkMode: boolean
-  toggleDarkMode: () => void
+  recentlyViewed: string[]
+  markViewedBreed: (id: string) => void
   user: UserProfile | null
   loginUser: (profile: Omit<UserProfile, 'joinedAt'>) => void
   logoutUser: () => void
   posts: CommunityPost[]
   addPost: (caption: string, breedTag: string, imageUrl: string) => Promise<void>
-  toggleLikePost: (postId: string) => Promise<void>
+  deletePost: (postId: string) => void
+  toggleLikePost: (postId: string) => void
   addComment: (postId: string, text: string) => Promise<void>
+  refreshPosts: () => Promise<void>
+  cloudMode: 'supabase' | 'local'
+  syncingPosts: boolean
   badges: string[]
   unlockBadge: (badge: string) => void
+  arcadeScores: ArcadeScores
+  recordArcadeScore: (patch: Partial<ArcadeScores>) => void
+  toast: string | null
+  showToast: (message: string) => void
 }
 
-const WhiskerContext = createContext<WhiskerContextValue | null>(null)
+const WhiskerContext = createContext<WhiskerContextType | null>(null)
 
-function readStorage<T>(key: string, fallback: T): T {
+function readJSON<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key)
     return raw ? (JSON.parse(raw) as T) : fallback
@@ -58,37 +68,63 @@ function readStorage<T>(key: string, fallback: T): T {
   }
 }
 
+function formatRelativeTime(iso: string): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000))
+  if (diffSec < 60) return 'Just now'
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`
+  return `${Math.floor(diffSec / 86400)}d ago`
+}
+
 export function WhiskerProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    localStorage.getItem('whisker-theme') === 'dark' ? 'dark' : 'light'
+  )
   const [savedBreeds, setSavedBreeds] = useState<string[]>(() =>
-    readStorage('whisker-favourites', []),
+    readJSON('whisker-saved-breeds', ['maine-coon', 'ragdoll'])
   )
   const [savedArticles, setSavedArticles] = useState<string[]>(() =>
-    readStorage('whisker-saved-articles', []),
-  )
-  const [recentlyViewed, setRecentlyViewed] = useState<string[]>(() =>
-    readStorage('whisker-recent-breeds', []),
+    readJSON('whisker-saved-articles', ['art-slow-blink'])
   )
   const [compareIds, setCompareIds] = useState<string[]>(() =>
-    readStorage('whisker-compare', ['maine-coon', 'ragdoll']),
+    readJSON('whisker-compare', ['maine-coon', 'british-shorthair'])
   )
-  const [darkMode, setDarkMode] = useState<boolean>(() =>
-    readStorage('whisker-dark-mode', false),
+  const [recentlyViewed, setRecentlyViewed] = useState<string[]>(() =>
+    readJSON('whisker-recent', [])
   )
-  const [user, setUser] = useState<UserProfile | null>(() =>
-    readStorage('whisker-user', null),
-  )
-  const [likedPostIds, setLikedPostIds] = useState<string[]>(() =>
-    readStorage('whisker-liked-posts', []),
-  )
+  const [user, setUser] = useState<UserProfile | null>(() => readJSON('whisker-user', null))
   const [posts, setPosts] = useState<CommunityPost[]>(() =>
-    readStorage('whisker-community-posts', initialCommunityPosts),
+    readJSON('whisker-posts-v2', initialCommunityPosts)
   )
-  const [badges, setBadges] = useState<string[]>(() =>
-    readStorage('whisker-badges', []),
+  const [badges, setBadges] = useState<string[]>(() => readJSON('whisker-badges', []))
+  const [arcadeScores, setArcadeScores] = useState<ArcadeScores>(() =>
+    readJSON('whisker-arcade-scores', {
+      pawPopBest: 0,
+      breedQuizBest: 0,
+      memoryBestMoves: null,
+      triviaBest: 0,
+    })
   )
+  const [syncingPosts, setSyncingPosts] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+
+  const showToast = useCallback((message: string) => {
+    setToast(message)
+  }, [])
 
   useEffect(() => {
-    localStorage.setItem('whisker-favourites', JSON.stringify(savedBreeds))
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(null), 2600)
+    return () => window.clearTimeout(t)
+  }, [toast])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('whisker-theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    localStorage.setItem('whisker-saved-breeds', JSON.stringify(savedBreeds))
   }, [savedBreeds])
 
   useEffect(() => {
@@ -96,29 +132,22 @@ export function WhiskerProvider({ children }: { children: ReactNode }) {
   }, [savedArticles])
 
   useEffect(() => {
-    localStorage.setItem('whisker-recent-breeds', JSON.stringify(recentlyViewed))
-  }, [recentlyViewed])
-
-  useEffect(() => {
     localStorage.setItem('whisker-compare', JSON.stringify(compareIds))
   }, [compareIds])
 
   useEffect(() => {
-    localStorage.setItem('whisker-dark-mode', JSON.stringify(darkMode))
-    document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
-  }, [darkMode])
+    localStorage.setItem('whisker-recent', JSON.stringify(recentlyViewed))
+  }, [recentlyViewed])
 
   useEffect(() => {
     localStorage.setItem('whisker-user', JSON.stringify(user))
   }, [user])
 
   useEffect(() => {
-    localStorage.setItem('whisker-liked-posts', JSON.stringify(likedPostIds))
-  }, [likedPostIds])
-
-  useEffect(() => {
-    if (!supabase) {
-      localStorage.setItem('whisker-community-posts', JSON.stringify(posts))
+    try {
+      localStorage.setItem('whisker-posts-v2', JSON.stringify(posts))
+    } catch {
+      // Ignore storage quota if user uploads very large images
     }
   }, [posts])
 
@@ -127,201 +156,229 @@ export function WhiskerProvider({ children }: { children: ReactNode }) {
   }, [badges])
 
   useEffect(() => {
-    const client = supabase
-    if (!client) return
-    let active = true
+    localStorage.setItem('whisker-arcade-scores', JSON.stringify(arcadeScores))
+  }, [arcadeScores])
 
-    const fetchPosts = async () => {
-      const { data, error } = await client
-        .from('community_posts')
-        .select('*')
-        .order('created_at', { ascending: false })
-
-      if (!active || error || !data) return
-
-      const mapped: CommunityPost[] = (data as DbPostRow[]).map((row) => ({
-        id: row.id,
-        author: row.author,
-        handle: row.handle,
-        breedTag: row.breed_tag,
-        image: row.image,
-        caption: row.caption,
-        createdAt: new Date(row.created_at).toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'short',
-        }),
-        likes: row.likes,
-        liked: likedPostIds.includes(row.id),
-        comments: Array.isArray(row.comments) ? row.comments : [],
-      }))
-
-      setPosts(mapped.length > 0 ? mapped : initialCommunityPosts)
+  const refreshPosts = useCallback(async () => {
+    if (!isSupabaseConfigured) return
+    setSyncingPosts(true)
+    const feed = await fetchCloudFeed()
+    if (feed && feed.posts.length > 0) {
+      const commentsByPost = new Map<string, CommunityPost['comments']>()
+      for (const c of feed.comments) {
+        const list = commentsByPost.get(c.post_id) || []
+        list.push({
+          id: c.id,
+          author: c.author,
+          text: c.body,
+          time: formatRelativeTime(c.created_at),
+        })
+        commentsByPost.set(c.post_id, list)
+      }
+      setPosts(
+        feed.posts.map((p) => ({
+          id: p.id,
+          author: p.author,
+          handle: p.handle,
+          breedTag: p.breed_tag,
+          caption: p.caption,
+          image: p.image_url,
+          fallbackImage:
+            'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85',
+          likes: p.likes,
+          createdAt: formatRelativeTime(p.created_at),
+          comments: commentsByPost.get(p.id) || [],
+        }))
+      )
     }
-
-    fetchPosts()
-    return () => {
-      active = false
-    }
+    setSyncingPosts(false)
   }, [])
 
+  useEffect(() => {
+    if (isSupabaseConfigured) {
+      void refreshPosts()
+    }
+  }, [refreshPosts])
+
+  const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))
+
   const toggleSavedBreed = (id: string) =>
-    setSavedBreeds((curr) => (curr.includes(id) ? curr.filter((x) => x !== id) : [...curr, id]))
+    setSavedBreeds((curr) => {
+      const exists = curr.includes(id)
+      showToast(exists ? 'Removed from saved breeds' : 'Saved breed to favourites ♥')
+      return exists ? curr.filter((x) => x !== id) : [...curr, id]
+    })
 
   const toggleSavedArticle = (id: string) =>
-    setSavedArticles((curr) => (curr.includes(id) ? curr.filter((x) => x !== id) : [...curr, id]))
-
-  const markViewedBreed = (id: string) =>
-    setRecentlyViewed((curr) => [id, ...curr.filter((x) => x !== id)].slice(0, 6))
+    setSavedArticles((curr) => {
+      const exists = curr.includes(id)
+      showToast(exists ? 'Removed saved story' : 'Saved story to your reading list ♥')
+      return exists ? curr.filter((x) => x !== id) : [...curr, id]
+    })
 
   const toggleCompare = (id: string) =>
     setCompareIds((curr) => {
       if (curr.includes(id)) return curr.filter((x) => x !== id)
-      if (curr.length >= 3) return [...curr.slice(1), id]
+      if (curr.length >= 3) {
+        showToast('Updated comparison tray (max 3 breeds)')
+        return [...curr.slice(1), id]
+      }
+      showToast('Added to Compare')
       return [...curr, id]
     })
 
+  const setComparePreset = (ids: string[]) => {
+    setCompareIds(ids.slice(0, 3))
+    showToast('Loaded comparison pairing')
+  }
+
   const clearCompare = () => setCompareIds([])
-  const toggleDarkMode = () => setDarkMode((v) => !v)
+
+  const markViewedBreed = useCallback((id: string) => {
+    setRecentlyViewed((curr) => [id, ...curr.filter((x) => x !== id)].slice(0, 6))
+  }, [])
 
   const loginUser = (profile: Omit<UserProfile, 'joinedAt'>) => {
     setUser({
       ...profile,
-      joinedAt: new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+      joinedAt: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
     })
+    showToast(`Welcome, ${profile.name}!`)
   }
 
-  const logoutUser = () => setUser(null)
+  const logoutUser = () => {
+    setUser(null)
+    showToast('Signed out of local profile')
+  }
 
   const addPost = async (caption: string, breedTag: string, imageUrl: string) => {
+    const newId = `post-${Date.now()}`
     const author = user?.name || 'Guest Cat Lover'
-    const handle = user?.handle || '@whisker_guest'
-    const finalBreed = breedTag.trim() || 'Domestic Cat'
-    const finalImage =
-      imageUrl.trim() || 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1000'
-    const cleanCaption = caption.trim()
+    const handle = user?.handle || '@guestcat'
+    const tag = breedTag.trim() || 'Domestic Cat'
+    const finalImg =
+      imageUrl.trim() ||
+      'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85'
 
-    const client = supabase
-    if (client) {
-      const { data, error } = await client
-        .from('community_posts')
-        .insert({
-          author,
-          handle,
-          breed_tag: finalBreed,
-          image: finalImage,
-          caption: cleanCaption,
-          likes: 1,
-          comments: [],
-        })
-        .select()
-        .single()
-
-      if (!error && data) {
-        const row = data as DbPostRow
-        setLikedPostIds((curr) => [...curr, row.id])
-        const inserted: CommunityPost = {
-          id: row.id,
-          author: row.author,
-          handle: row.handle,
-          breedTag: row.breed_tag,
-          image: row.image,
-          caption: row.caption,
-          createdAt: 'Just now',
-          likes: row.likes,
-          liked: true,
-          comments: [],
-        }
-        setPosts((curr) => [inserted, ...curr.filter((p) => !p.id.startsWith('post-'))])
-        return
-      }
-    }
-
-    const localPost: CommunityPost = {
-      id: `post-${Date.now()}`,
+    const newPost: CommunityPost = {
+      id: newId,
       author,
       handle,
-      breedTag: finalBreed,
-      image: finalImage,
-      caption: cleanCaption,
-      createdAt: 'Just now',
+      breedTag: tag,
+      caption: caption.trim(),
+      image: finalImg,
+      fallbackImage:
+        'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=85',
       likes: 1,
       liked: true,
+      createdAt: 'Just now',
       comments: [],
     }
-    setPosts((curr) => [localPost, ...curr])
+    setPosts((curr) => [newPost, ...curr])
+    if (isSupabaseConfigured) {
+      await createCloudPost({
+        id: newId,
+        author,
+        handle,
+        breed_tag: tag,
+        caption: caption.trim(),
+        image_url: finalImg,
+      })
+    }
+    showToast('Published your cat moment 🐾')
   }
 
-  const toggleLikePost = async (postId: string) => {
-    const target = posts.find((p) => p.id === postId)
-    if (!target) return
+  const deletePost = (postId: string) => {
+    setPosts((curr) => curr.filter((p) => p.id !== postId))
+    showToast('Removed post')
+  }
 
-    const nextLiked = !target.liked
-    const nextLikes = nextLiked ? target.likes + 1 : Math.max(0, target.likes - 1)
-
+  const toggleLikePost = (postId: string) => {
     setPosts((curr) =>
-      curr.map((p) => (p.id === postId ? { ...p, liked: nextLiked, likes: nextLikes } : p)),
+      curr.map((p) => {
+        if (p.id !== postId) return p
+        const nextLikes = p.liked ? Math.max(0, p.likes - 1) : p.likes + 1
+        if (isSupabaseConfigured) {
+          void updateCloudPostLikes(postId, nextLikes)
+        }
+        return { ...p, liked: !p.liked, likes: nextLikes }
+      })
     )
-    setLikedPostIds((curr) =>
-      nextLiked ? [...new Set([...curr, postId])] : curr.filter((id) => id !== postId),
-    )
-
-    const client = supabase
-    if (client && !postId.startsWith('post-')) {
-      await client.from('community_posts').update({ likes: nextLikes }).eq('id', postId)
-    }
   }
 
   const addComment = async (postId: string, text: string) => {
-    const clean = text.trim()
-    if (!clean) return
-    const target = posts.find((p) => p.id === postId)
-    if (!target) return
-
-    const author = user?.name || 'Whisker Reader'
-    const nextComments: CommunityComment[] = [
-      ...target.comments,
-      { id: `c-${Date.now()}`, author, text: clean, time: 'Just now' },
-    ]
-
+    const cleaned = text.trim()
+    if (!cleaned) return
+    const cid = `c-${Date.now()}`
+    const author = user?.name || 'Guest'
     setPosts((curr) =>
-      curr.map((p) => (p.id === postId ? { ...p, comments: nextComments } : p)),
+      curr.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              comments: [...p.comments, { id: cid, author, text: cleaned, time: 'Just now' }],
+            }
+          : p
+      )
     )
-
-    const client = supabase
-    if (client && !postId.startsWith('post-')) {
-      await client
-        .from('community_posts')
-        .update({ comments: nextComments })
-        .eq('id', postId)
+    if (isSupabaseConfigured) {
+      await createCloudComment({ id: cid, post_id: postId, author, body: cleaned })
     }
   }
 
   const unlockBadge = (badge: string) =>
-    setBadges((curr) => (curr.includes(badge) ? curr : [...curr, badge]))
+    setBadges((curr) => {
+      if (curr.includes(badge)) return curr
+      showToast(`Unlocked badge: ${badge} ★`)
+      return [...curr, badge]
+    })
+
+  const recordArcadeScore = (patch: Partial<ArcadeScores>) => {
+    setArcadeScores((curr) => ({
+      pawPopBest: Math.max(curr.pawPopBest, patch.pawPopBest ?? 0),
+      breedQuizBest: Math.max(curr.breedQuizBest, patch.breedQuizBest ?? 0),
+      memoryBestMoves:
+        patch.memoryBestMoves != null
+          ? curr.memoryBestMoves == null
+            ? patch.memoryBestMoves
+            : Math.min(curr.memoryBestMoves, patch.memoryBestMoves)
+          : curr.memoryBestMoves,
+      triviaBest: Math.max(curr.triviaBest, patch.triviaBest ?? 0),
+    }))
+  }
 
   return (
     <WhiskerContext.Provider
       value={{
+        theme,
+        toggleTheme,
         savedBreeds,
         toggleSavedBreed,
         savedArticles,
         toggleSavedArticle,
-        recentlyViewed,
-        markViewedBreed,
         compareIds,
         toggleCompare,
+        setComparePreset,
         clearCompare,
-        darkMode,
-        toggleDarkMode,
+        recentlyViewed,
+        markViewedBreed,
         user,
         loginUser,
         logoutUser,
         posts,
         addPost,
+        deletePost,
         toggleLikePost,
         addComment,
+        refreshPosts,
+        cloudMode: isSupabaseConfigured ? 'supabase' : 'local',
+        syncingPosts,
         badges,
         unlockBadge,
+        arcadeScores,
+        recordArcadeScore,
+        toast,
+        showToast,
       }}
     >
       {children}

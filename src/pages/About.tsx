@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { breeds } from '../data/breeds'
 
 export default function About() {
   const [name, setName] = useState('')
@@ -25,11 +26,13 @@ export default function About() {
     <div className="container page-wrap">
       <div className="page-hero">
         <span className="eyebrow">ABOUT WHISKER</span>
-        <h1>Made for <em>curious cat people.</em></h1>
+        <h1>
+          Made for <em>curious cat people.</em>
+        </h1>
         <p className="lead">
           Whisker was created to feel like an unhurried editorial magazine—combining dependable
-          feline education, warm photography, interactive discovery tools, and a welcoming
-          community.
+          feline education, breed-accurate photography, interactive discovery tools, and a
+          welcoming community.
         </p>
       </div>
 
@@ -63,14 +66,34 @@ export default function About() {
         </section>
 
         <section className="editorial-card">
-          <span className="eyebrow">PRIVACY & CREDITS</span>
+          <span className="eyebrow">PRIVACY & STORAGE</span>
           <h2>Respecting your space</h2>
           <p>
-            Your saved breeds, profile, and high scores stay in your browser’s local storage.
-            Editorial photography is sourced via Unsplash contributors.
+            Your saved breeds, care checklists, profile, and high scores stay in your browser’s
+            local storage by default. Optional Supabase sync can be configured for shared community
+            feeds.
           </p>
         </section>
       </div>
+
+      <section id="credits" className="section-block">
+        <div className="editorial-card">
+          <span className="eyebrow">BREED PHOTOGRAPHY CREDITS</span>
+          <h2>Creative Commons & public domain portraits</h2>
+          <p className="muted-small" style={{ marginBottom: 16 }}>
+            Each of Whisker’s 15 breed profiles uses a dedicated breed portrait sourced from
+            Wikimedia Commons, with graceful Unsplash fallbacks.
+          </p>
+          <div className="credits-grid">
+            {breeds.map((b) => (
+              <div key={b.id} className="credit-row">
+                <strong>{b.name}</strong>
+                <span>{b.photoCredit}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section id="contact" className="section-block">
         <div className="editorial-card" style={{ maxWidth: 680 }}>
@@ -105,7 +128,9 @@ export default function About() {
                 aria-label="Your message"
               />
               {error && <span className="form-error">{error}</span>}
-              <button type="submit" className="button button-dark">Send message</button>
+              <button type="submit" className="button button-dark">
+                Send message
+              </button>
             </form>
           )}
         </div>

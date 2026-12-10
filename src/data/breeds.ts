@@ -1,22 +1,29 @@
-export type SizeTier = 'Small' | 'Medium' | 'Large'
-export type CoatType = 'Hairless' | 'Short' | 'Medium' | 'Long'
-export type LevelTier = 'Low' | 'Moderate' | 'High'
+export interface BreedTraits {
+  affection: number // 1-5
+  playfulness: number // 1-5
+  vocality: number // 1-5
+  shedding: number // 1-5
+  kidFriendly: number // 1-5
+}
 
-export type Breed = {
+export interface Breed {
   id: string
   name: string
-  tagline: string
   origin: string
-  size: SizeTier
-  weightRange: string
-  coat: CoatType
-  grooming: LevelTier
-  activity: LevelTier
-  familyFriendly: boolean
-  apartmentFriendly: boolean
-  lifespan: string
-  temperament: string[]
+  tagline: string
   image: string
+  fallbackImage: string
+  photoCredit: string
+  size: 'Small' | 'Medium' | 'Large'
+  coat: 'Hairless' | 'Short' | 'Medium' | 'Long'
+  grooming: 'Low' | 'Moderate' | 'High'
+  activity: 'Low' | 'Moderate' | 'High'
+  lifespan: string
+  weightRange: string
+  temperament: string[]
+  traits: BreedTraits
+  apartmentFriendly: boolean
+  familyFriendly: boolean
   summary: string
   history: string
   appearance: string
@@ -24,510 +31,794 @@ export type Breed = {
   groomingNotes: string
   exerciseNotes: string
   dietNotes: string
-  healthNotes: string
   compatibility: string
   livingEnvironment: string
+  healthNotes: string
   fact: string
-  similarIds: string[]
   faqs: { q: string; a: string }[]
+  similarIds: string[]
 }
 
 export const breeds: Breed[] = [
   {
     id: 'maine-coon',
     name: 'Maine Coon',
-    tagline: 'Gentle, large and sociable',
-    origin: 'United States (Maine)',
-    size: 'Large',
-    weightRange: '4.5–9 kg',
-    coat: 'Long',
-    grooming: 'High',
-    activity: 'Moderate',
-    familyFriendly: true,
-    apartmentFriendly: true,
-    lifespan: '12–15 years',
-    temperament: ['Gentle', 'Sociable', 'Playful'],
-    image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1000',
-    summary: 'A substantial, shaggy-coated giant with tufted ears, a plumed tail, and a famously warm disposition.',
-    history: 'Developed naturally in the harsh winters of New England, Maine Coons earned a reputation as hardy farm and ship cats before becoming one of the most beloved pedigree companions.',
-    appearance: 'Broad chest, rectangular body, lynx-tipped ears, snowshoe paws, and a water-resistant shaggy coat with a full ruff around the neck.',
-    personality: 'Often called "gentle giants," Maine Coons enjoy being in the same room as their people and frequently communicate in soft chirps and trills.',
-    groomingNotes: 'Comb thoroughly 3–4 times a week, focusing on the ruff, belly, and hindquarters to prevent mats.',
-    exerciseNotes: 'Sturdy cat trees, interactive wand sessions, and puzzle feeders keep their agile minds engaged.',
-    dietNotes: 'High-protein, balanced feline nutrition sized for a slow-maturing large frame; monitor portion sizes.',
-    healthNotes: 'Discuss routine screening for hypertrophic cardiomyopathy (HCM) and hip health with your veterinarian.',
-    compatibility: 'Generally well-suited to respectful children and cat-friendly dogs when introduced gradually.',
-    livingEnvironment: 'Adapts to apartments or houses provided there are sturdy vertical perches and oversized litter boxes.',
-    fact: 'Maine Coons continue maturing slowly and may not reach their full adult size until age 3 to 4.',
-    similarIds: ['norwegian-forest', 'ragdoll', 'birman'],
-    faqs: [
-      { q: 'Are Maine Coons good for first-time owners?', a: 'Yes, if you are prepared for regular combing and larger-scale supplies like XL litter trays and heavy scratching posts.' },
-      { q: 'Do they like water?', a: 'Many Maine Coons are fascinated by dripping taps or water bowls, though individual preferences vary.' },
-    ],
-  },
-  {
-    id: 'persian',
-    name: 'Persian',
-    tagline: 'Calm and affectionate',
-    origin: 'Historical Persia / Iran',
-    size: 'Medium',
-    weightRange: '3.5–5.5 kg',
-    coat: 'Long',
-    grooming: 'High',
-    activity: 'Low',
-    familyFriendly: true,
-    apartmentFriendly: true,
-    lifespan: '12–17 years',
-    temperament: ['Calm', 'Quiet', 'Affectionate'],
-    image: 'https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=1000',
-    summary: 'An iconic long-coated companion prized for its serene presence, expressive eyes, and plush silhouette.',
-    history: 'Imported into Europe from Persia in the 17th century, Persians became a cornerstone of early cat shows and indoor companion breeding.',
-    appearance: 'Cobby, sturdy body, short legs, broad round head, small rounded ears, and a flowing double coat.',
-    personality: 'Prefers peaceful routines, sunny window cushions, and gentle affection over noisy acrobatics.',
-    groomingNotes: 'Requires daily combing to keep the dense undercoat tangle-free, plus gentle wiping around the eyes.',
-    exerciseNotes: 'Short, ground-level feather play sessions help maintain healthy weight and joint mobility.',
-    dietNotes: 'Offer shallow bowls suited to shorter muzzles and balanced nutrition that supports coat health and hairball control.',
-    healthNotes: 'Routine veterinary checks should monitor breathing comfort, dental health, tear ducts, and polycystic kidney disease (PKD) screening.',
-    compatibility: 'Thrives in calm homes; gentle with older children and quiet pets.',
-    livingEnvironment: 'Best kept indoors in a serene, climate-comfortable apartment or house.',
-    fact: 'A Persian’s dense undercoat can mat within days if daily combing is skipped.',
-    similarIds: ['ragdoll', 'birman', 'british-shorthair'],
-    faqs: [
-      { q: 'Do Persians shed a lot?', a: 'Yes—daily combing removes loose hair before it turns into mats or hairballs.' },
-      { q: 'Are they vocal?', a: 'Most Persians have soft, infrequent voices and communicate largely through eye contact and posture.' },
-    ],
-  },
-  {
-    id: 'siamese',
-    name: 'Siamese',
-    tagline: 'Vocal and social',
-    origin: 'Thailand',
-    size: 'Medium',
-    weightRange: '3–5 kg',
-    coat: 'Short',
-    grooming: 'Low',
-    activity: 'High',
-    familyFriendly: true,
-    apartmentFriendly: true,
-    lifespan: '12–18 years',
-    temperament: ['Vocal', 'Social', 'Intelligent'],
-    image: 'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?w=1000',
-    summary: 'A sleek, colour-pointed conversationalist with luminous blue eyes and deep devotion to its household.',
-    history: 'Depictions of pointed cats appear in Thai manuscripts centuries ago; Siamese cats arrived in the West in the late 19th century.',
-    appearance: 'Fine-boned, athletic frame, large ears, almond-shaped blue eyes, and temperature-sensitive colour points on the face, ears, paws, and tail.',
-    personality: 'Curious, expressive, and people-oriented. Many Siamese follow their humans from room to room and comment on daily chores.',
-    groomingNotes: 'Weekly brushing with a soft rubber brush keeps the sleek single coat glossy.',
-    exerciseNotes: 'Needs daily interactive play, climbing shelves, clicker training, or puzzle toys to prevent boredom.',
-    dietNotes: 'Measured meals rich in animal protein support their lean, active build.',
-    healthNotes: 'Keep up with dental care and ask your vet about respiratory, dental, and ocular wellness checks.',
-    compatibility: 'Enjoys company—often does best with people home frequently or another sociable feline companion.',
-    livingEnvironment: 'Well-suited to apartments with rich vertical space and window views.',
-    fact: 'Siamese kittens are born nearly white; their darker points develop on cooler parts of the body as they grow.',
-    similarIds: ['abyssinian', 'bengal', 'turkish-angora'],
-    faqs: [
-      { q: 'Are Siamese cats really talkative?', a: 'Many are famously vocal, using a wide range of raspy meows and chirps to interact.' },
-      { q: 'Can they be left alone all day?', a: 'They can become lonely if left solo for long stretches; enrichment or a companion cat helps.' },
-    ],
-  },
-  {
-    id: 'bengal',
-    name: 'Bengal',
-    tagline: 'Active and curious',
     origin: 'United States',
-    size: 'Medium',
-    weightRange: '4–7 kg',
-    coat: 'Short',
-    grooming: 'Low',
-    activity: 'High',
-    familyFriendly: true,
-    apartmentFriendly: false,
-    lifespan: '12–16 years',
-    temperament: ['Active', 'Curious', 'Athletic'],
-    image: 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=1000',
-    summary: 'A muscular, rosette-patterned explorer with wild-inspired markings and boundless curiosity.',
-    history: 'Created in the late 20th century by crossing domestic cats with the Asian leopard cat and selectively breeding for domestic temperament.',
-    appearance: 'Sleek, athletic muscles, vivid rosetted or marbled coat that sometimes carries a golden "glitter" sheen.',
-    personality: 'Energetic, clever, and hands-on—Bengals love climbing, opening cabinets, and playing fetch.',
-    groomingNotes: 'Minimal grooming; a weekly wipe or soft brush removes loose hair.',
-    exerciseNotes: 'High daily enrichment is essential: tall shelving, cat wheels, puzzle feeders, and active wand play.',
-    dietNotes: 'High-protein, meat-forward diet to fuel high activity; provide fresh flowing water.',
-    healthNotes: 'Discuss routine cardiac (HCM) and retinal (PRA) screening with your veterinarian.',
-    compatibility: 'Great for active households and older children who enjoy interactive play.',
-    livingEnvironment: 'Thrives in spacious homes or heavily enriched indoor spaces with vertical highways.',
-    fact: 'Some Bengals have a translucent hair shaft structure that reflects light like fine gold dust.',
-    similarIds: ['abyssinian', 'siamese', 'devon-rex'],
-    faqs: [
-      { q: 'Are Bengals good lap cats?', a: 'They are affectionate on their own terms, usually after burning off plenty of energy.' },
-      { q: 'Do Bengals need a lot of space?', a: 'Vertical territory and daily play matter even more than floor area alone.' },
-    ],
-  },
-  {
-    id: 'ragdoll',
-    name: 'Ragdoll',
-    tagline: 'Relaxed and affectionate',
-    origin: 'United States (California)',
+    tagline: 'The gentle, tufted giant of the feline world',
+    image: 'https://unsplash.com/photos/YqcVdYpjgLo/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/CjOS7xAM8tM/download?w=1000',
+    photoCredit: 'Mikhail Volkov � Unsplash',
     size: 'Large',
-    weightRange: '4.5–9 kg',
     coat: 'Long',
     grooming: 'Moderate',
-    activity: 'Low',
-    familyFriendly: true,
+    activity: 'Moderate',
+    lifespan: '12–15 years',
+    weightRange: '5–9 kg (11–20 lb)',
+    temperament: ['Gentle', 'Sociable', 'Intelligent', 'Playful'],
+    traits: { affection: 5, playfulness: 4, vocality: 3, shedding: 4, kidFriendly: 5 },
     apartmentFriendly: true,
-    lifespan: '12–17 years',
-    temperament: ['Relaxed', 'Affectionate', 'Docile'],
-    image: 'https://images.unsplash.com/photo-1511044568932-338cba0ad803?w=1000',
-    summary: 'A plush, blue-eyed companion famous for its soft rabbit-like coat and calm, trusting nature.',
-    history: 'Bred in California in the 1960s by Ann Baker, Ragdolls were selected for their large frame, blue eyes, and placid temperament.',
-    appearance: 'Large, semi-longhaired body with colour-pointed, mitted, or bicolour markings and bright blue eyes.',
-    personality: 'Often greets owners at the door and relaxes happily beside them. Gentle and typically unhurried.',
-    groomingNotes: 'Comb twice a week; their silky coat has less dense undercoat than a Persian, so it resists heavy matting.',
-    exerciseNotes: 'Moderate interactive play and low-to-medium perches suit their relaxed athletic style.',
-    dietNotes: 'Monitor portion sizes carefully to prevent excess weight on their large frame.',
-    healthNotes: 'Routine veterinary care should include heart health monitoring (HCM) and urinary tract hydration support.',
-    compatibility: 'Widely favoured for families with gentle children and calm pets.',
-    livingEnvironment: 'Strongly suited to indoor apartment or house living.',
-    fact: 'The breed’s name comes from the tendency of many individuals to relax comfortably when held.',
-    similarIds: ['birman', 'maine-coon', 'persian'],
+    familyFriendly: true,
+    summary:
+      'Known for lynx-tipped ears, plumed tails, and musical trills, Maine Coons combine impressive size with an easygoing, companionable nature.',
+    history:
+      'Developed naturally along the rugged coast of Maine, this hardy breed thrived as a beloved farm and ship mouser before becoming one of the first show cats in North America.',
+    appearance:
+      'Rectangular muscular body, shaggy water-resistant coat, full neck ruff, tufted paws made for snow, and large expressive eyes.',
+    personality:
+      'Often called "dog-like" for greeting family members at the door and following routines room to room—affectionate without being overly clingy.',
+    groomingNotes:
+      'Comb two to three times a week with a wide-tooth steel comb to prevent mats behind the ears, chest ruff, and hindquarters.',
+    exerciseNotes:
+      'Sturdy multi-level cat trees, puzzle feeders, and interactive wand toys satisfy their curiosity and agile jumping.',
+    dietNotes:
+      'High-protein meals tailored to large frames support healthy joints and steady growth—Maine Coons mature slowly until age 3 to 4.',
+    compatibility:
+      'Wonderful with respectful children, other cats, and cat-savvy dogs when introduced calmly.',
+    livingEnvironment:
+      'Adapts well to spacious apartments or houses as long as climbing perches and scratching posts are scaled for a large cat.',
+    healthNotes:
+      'Routine veterinary checkups should monitor heart health (hypertrophic cardiomyopathy screening), hips, and dental care.',
+    fact: 'Maine Coons rarely meow loudly—instead they chirp, trill, and warble to converse with their humans.',
     faqs: [
-      { q: 'Should Ragdolls stay indoors?', a: 'Yes—their trusting nature makes indoor living (or a secure catio) the safest choice.' },
-      { q: 'When do they reach full colour?', a: 'Like other pointed breeds, Ragdolls take up to two years to develop their full coat shading.' },
+      {
+        q: 'Do Maine Coons like water?',
+        a: 'Many are fascinated by running taps and water fountains thanks to their dense, water-resistant coat.',
+      },
+      {
+        q: 'How long do they take to reach full size?',
+        a: 'Unlike most cats, Maine Coons continue filling out until three or four years of age.',
+      },
     ],
+    similarIds: ['ragdoll', 'norwegian-forest', 'siberian'],
   },
   {
     id: 'british-shorthair',
     name: 'British Shorthair',
-    tagline: 'Independent and easygoing',
     origin: 'United Kingdom',
-    size: 'Medium',
-    weightRange: '4–7.5 kg',
+    tagline: 'Plush coat, round cheeks, unhurried charm',
+    image: 'https://unsplash.com/photos/y_DuRtp4MTo/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/AByqmbVJ1NI/download?w=1000',
+    photoCredit: 'Luk� Parnican � Unsplash',
+    size: 'Large',
     coat: 'Short',
     grooming: 'Low',
     activity: 'Low',
-    familyFriendly: true,
+    lifespan: '12–17 years',
+    weightRange: '4–8 kg (9–18 lb)',
+    temperament: ['Calm', 'Loyal', 'Independent', 'Dignified'],
+    traits: { affection: 4, playfulness: 2, vocality: 2, shedding: 3, kidFriendly: 4 },
     apartmentFriendly: true,
-    lifespan: '12–18 years',
-    temperament: ['Easygoing', 'Independent', 'Loyal'],
-    image: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=1000',
-    summary: 'A teddy-bear-cheeked classic with a dense, velvety coat and a steady, undemanding presence.',
-    history: 'One of the oldest recognised British breeds, descending from Roman-era domestic cats refined for cat shows in the 1800s.',
-    appearance: 'Broad shoulders, round face with full cheeks, copper or gold eyes, and a crisp, plush double coat.',
-    personality: 'Loyal without being clingy—often prefers sitting beside you on the sofa rather than being carried.',
-    groomingNotes: 'Brush weekly, increasing to twice weekly during spring and autumn coat sheds.',
-    exerciseNotes: 'Short daily play bursts keep them trim, as their calm temperament can lead to weight gain.',
-    dietNotes: 'Measured, protein-rich meals and puzzle bowls help maintain a healthy body condition.',
-    healthNotes: 'Discuss weight management, dental hygiene, and routine cardiac screening with your vet.',
-    compatibility: 'Patient and steady with children and other calm pets.',
-    livingEnvironment: 'Ideal for apartments and busy households seeking a composed companion.',
-    fact: 'While British Blue is the most iconic shade, the breed comes in dozens of colours and tabby patterns.',
-    similarIds: ['scottish-fold', 'american-shorthair', 'russian-blue'],
+    familyFriendly: true,
+    summary:
+      'With a dense teddy-bear coat and copper eyes, the British Shorthair brings steady, quiet affection to busy and peaceful homes alike.',
+    history:
+      'Descended from cats brought to Britain during Roman times, the breed was refined in Victorian London and inspired the iconic Cheshire Cat.',
+    appearance:
+      'Broad chest, rounded head, full jowls, short plush double coat famously seen in British Blue as well as tabby, lilac, cream, and silver.',
+    personality:
+      'Devoted yet self-possessed. Prefers sitting beside you on the sofa rather than being carried around.',
+    groomingNotes:
+      'Weekly brushing keeps the crisp, dense coat tidy; step up to twice weekly during spring and autumn shedding seasons.',
+    exerciseNotes:
+      'Encourage daily 10-minute chase games to maintain a healthy waistline, as this breed enjoys lounging.',
+    dietNotes:
+      'Measured portions of balanced high-protein food help prevent gradual weight gain in adult indoor cats.',
+    compatibility:
+      'Patient and unbothered, making them dependable companions for calm households, older children, and other mellow pets.',
+    livingEnvironment:
+      'An ideal apartment cat that handles quiet workday hours gracefully.',
+    healthNotes:
+      'Watch weight closely and keep up with annual heart and kidney wellness screenings with your vet.',
+    fact: 'Their thick, springy coat feels like plush velvet and does not mat easily.',
     faqs: [
-      { q: 'Are British Shorthairs aloof?', a: 'They are usually quietly devoted—close by in the room, even if not constantly on your lap.' },
-      { q: 'Do they shed?', a: 'Yes, their dense plush coat sheds moderately year-round and heavier seasonally.' },
+      {
+        q: 'Are British Shorthairs lap cats?',
+        a: 'Most prefer leaning warmly beside you rather than sitting directly on your lap, though every cat has its own quirks.',
+      },
+      {
+        q: 'Do they come only in blue-grey?',
+        a: 'No—British Shorthairs come in dozens of colours and patterns, including golden shaded, silver tabby, and cream.',
+      },
     ],
+    similarIds: ['scottish-fold', 'russian-blue', 'ragdoll'],
   },
   {
-    id: 'scottish-fold',
-    name: 'Scottish Fold',
-    tagline: 'Recognisable folded ears',
-    origin: 'Scotland',
+    id: 'siamese',
+    name: 'Siamese',
+    origin: 'Thailand',
+    tagline: 'Sapphire eyes, sleek lines, endless conversation',
+    image: 'https://unsplash.com/photos/KGiQFgF7dkc/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/V0OjnlrR9qM/download?w=1000',
+    photoCredit: 'Alex Meier � Unsplash',
     size: 'Medium',
-    weightRange: '3–6 kg',
     coat: 'Short',
     grooming: 'Low',
-    activity: 'Low',
-    familyFriendly: true,
+    activity: 'High',
+    lifespan: '14–20 years',
+    weightRange: '3.5–5.5 kg (8–12 lb)',
+    temperament: ['Vocal', 'Affectionate', 'Clever', 'Social'],
+    traits: { affection: 5, playfulness: 5, vocality: 5, shedding: 2, kidFriendly: 4 },
     apartmentFriendly: true,
-    lifespan: '11–15 years',
-    temperament: ['Sweet', 'Calm', 'Adaptable'],
-    image: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=1000',
-    summary: 'An owl-faced, gentle companion recognisable for its folded ears, round eyes, and mellow charm.',
-    history: 'Traces back to Susie, a white barn cat with folded ears discovered in Perthshire, Scotland in 1961.',
-    appearance: 'Round head, large expressive eyes, plush coat (short or long), and forward-folding ears.',
-    personality: 'Soft-voiced, affectionate, and adaptable, often sitting in quirky "Buddha" postures.',
-    groomingNotes: 'Weekly brushing for shorthairs (more often for Scottish Fold Longhairs) plus gentle ear checks.',
-    exerciseNotes: 'Gentle interactive play; avoid encouraging high-impact jumps if joints are sensitive.',
-    dietNotes: 'Balanced nutrition with weight control to avoid extra strain on joints.',
-    healthNotes: 'The ear-fold gene is linked to osteochondrodysplasia (cartilage and joint changes). Responsible veterinary monitoring and ethical breeding awareness are essential.',
-    compatibility: 'Gentle and sociable with families, children, and respectful pets.',
-    livingEnvironment: 'Thrives indoors with soft, accessible resting spots and low ramps or steps.',
-    fact: 'All Scottish Fold kittens are born with straight ears; the fold appears around 3 to 4 weeks of age.',
-    similarIds: ['british-shorthair', 'american-shorthair', 'ragdoll'],
+    familyFriendly: true,
+    summary:
+      'Deeply bonded to their people, Siamese cats are expressive, curious, and always ready to narrate the day’s events.',
+    history:
+      'Treasured for centuries in ancient Siam (modern Thailand) as temple and royal companions, they were first exhibited in London in 1871.',
+    appearance:
+      'Slender, athletic build with striking blue almond eyes and temperature-sensitive colour points on the face, ears, paws, and tail.',
+    personality:
+      'Intensely social and quick-witted. Siamese cats thrive on interaction, puzzle toys, and warm snuggles under blankets.',
+    groomingNotes:
+      'Minimal shedding—a quick weekly rub with a soft brush or chamois keeps the glossy coat sleek.',
+    exerciseNotes:
+      'High mental and physical drive; teach clicker tricks, fetch, or rotate climbing and foraging activities.',
+    dietNotes:
+      'Lean, moisture-rich diets fuel their agile metabolism; dental chews or brushing help protect gum health.',
+    compatibility:
+      'Flourishes with attentive humans or a second feline friend if the home is empty during workdays.',
+    livingEnvironment:
+      'Great for apartments with warm sunny spots and vertical perches—just be ready for lively vocal chats.',
+    healthNotes:
+      'Regular veterinary checks should keep an eye on dental hygiene, respiratory sensitivity, and eye health.',
+    fact: 'Siamese kittens are born almost pure white—their darker points develop where the body is slightly cooler.',
     faqs: [
-      { q: 'Do folded ears need special cleaning?', a: 'Check them regularly for wax buildup and ask your vet before using any ear cleaner.' },
-      { q: 'What health topic should owners know first?', a: 'Joint comfort and mobility—always consult a veterinarian if you notice stiffness or reluctance to jump.' },
+      {
+        q: 'Are Siamese cats really loud?',
+        a: 'They are famously communicative and enjoy back-and-forth chatter with their favourite people.',
+      },
+      {
+        q: 'Do they dislike being left alone?',
+        a: 'Yes—if you work long hours away, consider adopting a bonded pair for company.',
+      },
     ],
+    similarIds: ['oriental-shorthair', 'burmese', 'abyssinian'],
+  },
+  {
+    id: 'ragdoll',
+    name: 'Ragdoll',
+    origin: 'United States',
+    tagline: 'Silky clouds with serene blue eyes',
+    image: 'https://unsplash.com/photos/RY4-3jJV_So/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/XYP0EYF_PGs/download?w=1000',
+    photoCredit: 'runningchild � Unsplash',
+    size: 'Large',
+    coat: 'Long',
+    grooming: 'Moderate',
+    activity: 'Low',
+    lifespan: '12–17 years',
+    weightRange: '4.5–9 kg (10–20 lb)',
+    temperament: ['Docile', 'Affectionate', 'Gentle', 'Relaxed'],
+    traits: { affection: 5, playfulness: 3, vocality: 2, shedding: 4, kidFriendly: 5 },
+    apartmentFriendly: true,
+    familyFriendly: true,
+    summary:
+      'Named for their habit of melting calmly into trusted arms, Ragdolls are sweet-natured indoor companions with rabbit-soft coats.',
+    history:
+      'Bred in California during the 1960s by Ann Baker, Ragdolls quickly earned a worldwide following for their sweet disposition and dazzling blue eyes.',
+    appearance:
+      'Large frame, plush semi-long coat with minimal undercoat, vivid blue eyes, and soft colourpoint, mitted, or bicolour markings.',
+    personality:
+      'Warm, trusting, and people-oriented. They greet visitors gracefully and love staying near their family.',
+    groomingNotes:
+      'Because they lack a dense undercoat, Ragdolls mat less than Persians—brushing twice weekly keeps fur silky.',
+    exerciseNotes:
+      'Gentle wand play, soft plush mice, and low-to-medium window perches suit their floor-loving tendencies.',
+    dietNotes:
+      'Quality protein and measured portions support their substantial frame without stressing joints.',
+    compatibility:
+      'One of the gentlest breeds for families with children who know how to handle cats kindly.',
+    livingEnvironment:
+      'Strictly indoor living is strongly recommended because their trusting temperament leaves them vulnerable outdoors.',
+    healthNotes:
+      'Ask breeders or vets about HCM screening and urinary tract hydration through wet food and fountains.',
+    fact: 'Ragdolls are slow-maturing too—their full coat colour and plush ruff arrive around age two to three.',
+    faqs: [
+      {
+        q: 'Do Ragdolls shed a lot?',
+        a: 'They shed moderately, especially in spring, but regular combing greatly reduces loose fur on furniture.',
+      },
+      {
+        q: 'Should Ragdolls stay indoors?',
+        a: 'Yes—their calm, trusting nature makes indoor life (or a safe catio) much safer for them.',
+      },
+    ],
+    similarIds: ['birman', 'maine-coon', 'persian'],
+  },
+  {
+    id: 'bengal',
+    name: 'Bengal',
+    origin: 'United States',
+    tagline: 'Wild leopard rosettes, bright athletic spirit',
+    image: 'https://unsplash.com/photos/7B54M0LXNrE/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/MLqAQhWQhFU/download?w=1000',
+    photoCredit: 'Joey Yu � Unsplash',
+    size: 'Medium',
+    coat: 'Short',
+    grooming: 'Low',
+    activity: 'High',
+    lifespan: '12–16 years',
+    weightRange: '4–7 kg (8–15 lb)',
+    temperament: ['Energetic', 'Curious', 'Athletic', 'Confident'],
+    traits: { affection: 4, playfulness: 5, vocality: 4, shedding: 2, kidFriendly: 4 },
+    apartmentFriendly: false,
+    familyFriendly: true,
+    summary:
+      'Shimmering with marbled or rosetted coats, Bengals bring boundless curiosity, climbing prowess, and playful intelligence into active homes.',
+    history:
+      'Originated in the late 20th century by crossing domestic cats with the Asian leopard cat, then selectively bred over many generations for domestic temperament.',
+    appearance:
+      'Sleek, muscular torso, striking leopard-like rosettes or swirling marble patterns, and a pelt-like coat that can carry a metallic "glitter" sheen.',
+    personality:
+      'Inventive problem-solvers who open drawers, explore high shelves, and thrive on interactive training and play.',
+    groomingNotes:
+      'Very low maintenance—their fine, glossy coat needs only an occasional soft brush.',
+    exerciseNotes:
+      'Essential daily enrichment: tall vertical shelves, cat exercise wheels, harness walks, and rotating puzzle feeders.',
+    dietNotes:
+      'High-animal-protein diets match their lean muscle mass and energetic lifestyle.',
+    compatibility:
+      'Best with active households ready for daily play; can overwhelm very timid older cats.',
+    livingEnvironment:
+      'Thrives in homes with vertical climbing highways, secure balconies/catios, and plenty of interactive stimulation.',
+    healthNotes:
+      'Schedule routine vet exams with attention to heart health (HCM) and eye wellness.',
+    fact: 'Many Bengals love dipping paws in water bowls—and some happily join their owners near the shower.',
+    faqs: [
+      {
+        q: 'Are Bengals good for first-time cat owners?',
+        a: 'They can be wonderful if you genuinely enjoy high-energy play, training, and cat-proofing shelves.',
+      },
+      {
+        q: 'What is Bengal glitter?',
+        a: 'A translucent hair shaft trait that makes certain Bengal coats shimmer softly in sunlight.',
+      },
+    ],
+    similarIds: ['abyssinian', 'siamese', 'oriental-shorthair'],
+  },
+  {
+    id: 'persian',
+    name: 'Persian',
+    origin: 'Iran (Historical Persia)',
+    tagline: 'Velvet poise and timeless storybook elegance',
+    image: 'https://unsplash.com/photos/OdTuEXaEDr0/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/YCFuuw08-uA/download?w=1000',
+    photoCredit: 'Alex Chambers � Unsplash',
+    size: 'Medium',
+    coat: 'Long',
+    grooming: 'High',
+    activity: 'Low',
+    lifespan: '12–17 years',
+    weightRange: '3.5–5.5 kg (7–12 lb)',
+    temperament: ['Serene', 'Sweet', 'Quiet', 'Affectionate'],
+    traits: { affection: 4, playfulness: 2, vocality: 1, shedding: 5, kidFriendly: 3 },
+    apartmentFriendly: true,
+    familyFriendly: false,
+    summary:
+      'Calm, plush, and devoted to sunlit cushions, Persians reward dedicated daily grooming with soft voices and serene companionship.',
+    history:
+      'Long-haired cats from Persia and Mesopotamia charmed European travellers as early as the 1600s and became icons of the earliest modern cat shows.',
+    appearance:
+      'Flowing double coat, round expressive eyes, small rounded ears, and either a classic doll-face or flatter peke-face profile.',
+    personality:
+      'Gentle and predictable. Persians prefer quiet routines over loud surprises and adore peaceful lap sessions.',
+    groomingNotes:
+      'Daily combing down to the skin and gentle eye-corner wiping with a warm damp cloth are essential to prevent tangles and tear staining.',
+    exerciseNotes:
+      'Short, ground-level play with feathered wands and soft plush balls suits their relaxed tempo.',
+    dietNotes:
+      'Shallow wide ceramic dishes make eating easier for flat-faced cats; hairball-supporting fibre can help.',
+    compatibility:
+      'Happiest in tranquil homes with adults or gentle, calm children.',
+    livingEnvironment:
+      'Exclusively indoor—long fur picks up debris quickly and flat-faced cats are sensitive to heat and humidity.',
+    healthNotes:
+      'Partner with a vet on polycystic kidney disease (PKD) awareness, breathing comfort, tear ducts, and dental health.',
+    fact: 'Persians have graced fine art, royal courts, and cinema for more than a century.',
+    faqs: [
+      {
+        q: 'How much grooming does a Persian really need?',
+        a: 'Plan for 10 minutes of gentle combing every day, plus occasional warm baths.',
+      },
+      {
+        q: 'Are Persians vocal?',
+        a: 'Not usually—they communicate with soft chirps and expressive glances.',
+      },
+    ],
+    similarIds: ['ragdoll', 'birman', 'scottish-fold'],
   },
   {
     id: 'sphynx',
     name: 'Sphynx',
-    tagline: 'Hairless and people-oriented',
     origin: 'Canada',
+    tagline: 'Suede-warm skin, big ears, huge heart',
+    image: 'https://unsplash.com/photos/6IUDA0mxEYU/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/6OBbm-e8tvw/download?w=1000',
+    photoCredit: 'Dan Wayman � Unsplash',
     size: 'Medium',
-    weightRange: '3–5.5 kg',
     coat: 'Hairless',
     grooming: 'High',
     activity: 'High',
-    familyFriendly: true,
-    apartmentFriendly: true,
     lifespan: '12–15 years',
-    temperament: ['Affectionate', 'Extroverted', 'Playful'],
-    image: 'https://images.unsplash.com/photo-1533743983669-94fa5c4338ec?w=1000',
-    summary: 'A warm, suede-skinned extrovert that trades fur for comedic energy and constant human closeness.',
-    history: 'Developed in Toronto starting in 1966 from a natural genetic mutation producing a hairless kitten.',
-    appearance: 'Fine peach-fuzz skin with wrinkles, oversized ears, lemon-shaped eyes, and a warm feel to the touch.',
-    personality: 'Deeply social, inquisitive, and fond of burrowing under blankets and greeting guests.',
-    groomingNotes: 'Needs regular gentle baths or skin wipes to manage natural skin oils, plus ear and nail-bed cleaning.',
-    exerciseNotes: 'Energetic and acrobatic—enjoys interactive play, warm perches, and puzzle toys.',
-    dietNotes: 'Higher metabolism to stay warm; feed quality protein-rich meals in measured portions.',
-    healthNotes: 'Protect from sunburn and drafts; discuss routine cardiac (HCM) screening with your veterinarian.',
-    compatibility: 'Loves company—thrives with attentive families and other warm-bodied pets.',
-    livingEnvironment: 'Strictly indoor, cosy, draft-free home with heated beds or fleece blankets.',
-    fact: 'Because they lack fur to absorb natural oils, Sphynx cats actually require more regular bathing than many coated breeds.',
-    similarIds: ['devon-rex', 'siamese', 'abyssinian'],
+    weightRange: '3.5–5.5 kg (8–12 lb)',
+    temperament: ['Extroverted', 'Cuddly', 'Mischievous', 'Warm'],
+    traits: { affection: 5, playfulness: 5, vocality: 4, shedding: 1, kidFriendly: 5 },
+    apartmentFriendly: true,
+    familyFriendly: true,
+    summary:
+      'Like a living hot-water bottle wrapped in peach fuzz, the Sphynx is theatrical, endlessly affectionate, and happiest tucked under your jumper.',
+    history:
+      'Began in Toronto in 1966 with a naturally occurring hairless kitten named Prune, carefully outcrossed to build genetic vigour.',
+    appearance:
+      'Fine downy suede texture, wrinkled brow, prominent cheekbones, large bat-like ears, and lemon-shaped eyes.',
+    personality:
+      'Acrobatic, sociable, and devoted. Sphynx cats greet every guest and seek out warm laptops, sunbeams, and shoulders.',
+    groomingNotes:
+      'Without fur to absorb natural skin oils, Sphynx cats need a gentle weekly warm bath and regular ear and nail-bed cleaning.',
+    exerciseNotes:
+      'Loves lively interactive play, climbing warm cat trees, and burrowing into soft blankets.',
+    dietNotes:
+      'Fast metabolism to stay warm means slightly higher-calorie, nutrient-dense meals spread across the day.',
+    compatibility:
+      'Adored by affectionate families, singles, and other friendly pets who welcome a cuddle buddy.',
+    livingEnvironment:
+      'Strictly indoor with cosy blankets, heated beds in winter, and sun protection near bright windows.',
+    healthNotes:
+      'Regular vet care should include heart health checks (HCM) and monitoring skin hygiene.',
+    fact: 'Sphynx cats are not truly hypoallergenic—allergies are usually triggered by a protein in cat saliva and skin dander.',
     faqs: [
-      { q: 'Are Sphynx cats hypoallergenic?', a: 'No cat is truly hypoallergenic—allergens are produced in saliva and skin oils, not just fur.' },
-      { q: 'Do they get cold easily?', a: 'Yes, they love sunny spots, warm sweaters when needed, and plush blankets.' },
+      {
+        q: 'Do Sphynx cats get cold easily?',
+        a: 'Yes—provide cosy blankets, warm rooms, and breathable soft sweaters in chilly weather.',
+      },
+      {
+        q: 'Why do they need baths if they have no fur?',
+        a: 'Natural body oils stay on the skin rather than spreading along fur, so gentle baths keep them fresh.',
+      },
     ],
+    similarIds: ['devon-rex', 'oriental-shorthair', 'siamese'],
   },
   {
-    id: 'russian-blue',
-    name: 'Russian Blue',
-    tagline: 'Reserved and gentle',
-    origin: 'Northern Russia (Arkhangelsk)',
+    id: 'scottish-fold',
+    name: 'Scottish Fold',
+    origin: 'Scotland',
+    tagline: 'Owl-like charm with a gentle, sweet soul',
+    image: 'https://unsplash.com/photos/13WO7iX78QA/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/TNyzM4lr-Vw/download?w=1000',
+    photoCredit: 'Terra Raponi � Unsplash',
     size: 'Medium',
-    weightRange: '3.5–5.5 kg',
     coat: 'Short',
     grooming: 'Low',
-    activity: 'Moderate',
-    familyFriendly: true,
+    activity: 'Low',
+    lifespan: '11–15 years',
+    weightRange: '3–6 kg (6–13 lb)',
+    temperament: ['Sweet', 'Quiet', 'Adaptable', 'Affectionate'],
+    traits: { affection: 5, playfulness: 3, vocality: 2, shedding: 3, kidFriendly: 5 },
     apartmentFriendly: true,
-    lifespan: '15–20 years',
-    temperament: ['Gentle', 'Reserved', 'Intelligent'],
-    image: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?w=1000',
-    summary: 'A silver-tipped, emerald-eyed aristocrat that pairs quiet elegance with deep loyalty to its inner circle.',
-    history: 'Believed to have travelled from the port of Archangel in northern Russia to Britain and Northern Europe in the 1860s.',
-    appearance: 'Fine-boned yet muscular frame, vivid green eyes, subtle upturned "smile," and a dense silver-blue double coat.',
-    personality: 'Polite and shy with strangers at first, yet deeply affectionate and playful with trusted family members.',
-    groomingNotes: 'A quick weekly brush keeps the shimmering double coat neat.',
-    exerciseNotes: 'Enjoys climbing high perches, feather toys, and predictable daily play routines.',
-    dietNotes: 'Watch treat intake—Russian Blues appreciate routine mealtimes and can become food-motivated.',
-    healthNotes: 'Generally robust and long-lived; keep up with annual wellness exams and dental care.',
-    compatibility: 'Best in calm homes with predictable routines and respectful children.',
-    livingEnvironment: 'Excels in peaceful apartments with high sunlit shelves.',
-    fact: 'The silver sheen on a Russian Blue’s coat comes from colourless hair tips that catch the light.',
-    similarIds: ['british-shorthair', 'siamese', 'american-shorthair'],
+    familyFriendly: true,
+    summary:
+      'Recognised by soft folded ears and wide, expressive eyes, Scottish Folds are calm, affectionate companions that bond deeply with their homes.',
+    history:
+      'All Scottish Folds trace back to Susie, a white barn cat with folded ears discovered in Perthshire, Scotland in 1961.',
+    appearance:
+      'Rounded head, large round eyes, plush short or long coat, and signature forward-folding ears (some littermates have straight ears).',
+    personality:
+      'Quietly devoted, playful in soft bursts, and famously prone to relaxing upright in the quirky "Buddha sit".',
+    groomingNotes:
+      'Brush weekly for shorthairs (twice weekly for Highland Fold longhairs) and check folded ears gently for wax buildup.',
+    exerciseNotes:
+      'Low-impact play, soft wand chasing, and easy-to-reach perches keep joints comfortable.',
+    dietNotes:
+      'Balanced nutrition and slim body condition are especially important to protect joint comfort.',
+    compatibility:
+      'Sweet with gentle families and calm pets.',
+    livingEnvironment:
+      'Well-suited to peaceful apartments with soft bedding and ramps or low steps to favourite windows.',
+    healthNotes:
+      'Important: the gene causing folded ears affects cartilage (osteochondrodysplasia). Ethical care requires regular vet joint monitoring and avoiding fold-to-fold breeding.',
+    fact: 'Scottish Fold kittens are all born with straight ears—the fold begins appearing around three to four weeks old.',
     faqs: [
-      { q: 'Do Russian Blues like routine?', a: 'Very much—consistent feeding times and quiet spaces help them feel secure.' },
-      { q: 'Are their eyes always green?', a: 'Kittens start with yellow-green eyes that deepen into emerald green as they mature.' },
+      {
+        q: 'Why do Scottish Folds sit like little humans?',
+        a: 'The "Buddha pose" can simply be a quirk, though vets advise monitoring stiff posture as it can sometimes relate to joint comfort.',
+      },
+      {
+        q: 'Are straight-eared Scottish cats healthier?',
+        a: 'Scottish Straights carry the same sweet temperament without the folded-cartilage gene.',
+      },
     ],
+    similarIds: ['british-shorthair', 'persian', 'ragdoll'],
   },
   {
     id: 'abyssinian',
     name: 'Abyssinian',
-    tagline: 'Active and adventurous',
-    origin: 'Southeast Asia / Indian Ocean region',
+    origin: 'Indian Ocean / Southeast Asia',
+    tagline: 'Sunlit ticked coat and tireless curiosity',
+    image: 'https://unsplash.com/photos/KgpAwKEBBBI/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/XJIdBmXcrrw/download?w=1000',
+    photoCredit: 'Galina Bogdanova � Unsplash',
     size: 'Medium',
-    weightRange: '3–5 kg',
     coat: 'Short',
     grooming: 'Low',
     activity: 'High',
-    familyFriendly: true,
-    apartmentFriendly: true,
     lifespan: '12–16 years',
-    temperament: ['Adventurous', 'Curious', 'Clever'],
-    image: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?w=1000',
-    summary: 'A ticked-coat acrobat with warm russet tones, alert ears, and an endless appetite for exploration.',
-    history: 'Genetic studies link the breed’s origins to coastal regions around the Indian Ocean before refinement in Britain.',
-    appearance: 'Lithesome athletic body, large cupped ears, almond eyes, and a radiant ticked agouti coat.',
-    personality: 'Rarely idle—Abyssinians supervise every task from the highest shelf in the room.',
-    groomingNotes: 'Weekly brushing or a damp chamois cloth keeps the coat gleaming.',
-    exerciseNotes: 'High need for vertical climbing, interactive toys, and mental puzzles.',
-    dietNotes: 'Balanced, high-protein food to match their energetic lifestyle.',
-    healthNotes: 'Ask your veterinarian about dental care and screening for progressive retinal atrophy (PRA) and renal health.',
-    compatibility: 'Great for active owners and playful families; often enjoys another energetic cat.',
-    livingEnvironment: 'Works in apartments if outfitted with tall trees and daily interactive play.',
-    fact: 'Each individual hair on an Abyssinian’s coat carries multiple bands of colour—a pattern called ticking.',
-    similarIds: ['bengal', 'siamese', 'devon-rex'],
+    weightRange: '3.5–5.5 kg (7–12 lb)',
+    temperament: ['Curious', 'Active', 'Intelligent', 'Loyal'],
+    traits: { affection: 4, playfulness: 5, vocality: 3, shedding: 2, kidFriendly: 4 },
+    apartmentFriendly: true,
+    familyFriendly: true,
+    summary:
+      'Lit like miniature cougars with warm ticked coats, Abyssinians are joyful climbers who treat every bookshelf as an adventure.',
+    history:
+      'One of the oldest recognised show breeds; genetic studies trace their roots to coastal Southeast Asia and the Indian Ocean trade routes.',
+    appearance:
+      'Lithe, graceful frame, cupped alert ears, almond green or gold eyes, and agouti-ticked fur banded in ruddy, cinnamon, blue, or fawn tones.',
+    personality:
+      'Always involved in whatever you are doing—not typically a motionless lap cat, but endlessly affectionate and interactive.',
+    groomingNotes:
+      'Easy weekly brushing keeps their silky short coat glowing.',
+    exerciseNotes:
+      'Provide tall cat trees, window hammocks, puzzle boxes, and daily chase sessions.',
+    dietNotes:
+      'Protein-rich meals support their lean athletic frame; routine tooth brushing helps prevent gingivitis.',
+    compatibility:
+      'Thrives with lively families and another playful cat companion.',
+    livingEnvironment:
+      'Great in apartments if vertical space is celebrated with secure shelves and climbing towers.',
+    healthNotes:
+      'Keep up with annual veterinary dental checks, eye screenings, and kidney wellness panels.',
+    fact: 'Each individual Abyssinian hair displays multiple bands of colour, creating a warm shimmering glow.',
     faqs: [
-      { q: 'Are Abyssinians lap cats?', a: 'They prefer perching near you or on your shoulder rather than sitting still for hours.' },
-      { q: 'Can they learn tricks?', a: 'Yes, many respond enthusiastically to clicker training and fetch.' },
+      {
+        q: 'Do Abyssinians like to climb?',
+        a: 'They adore high vantage points—clearing fragile decor off tall bookcases is a smart move.',
+      },
+      {
+        q: 'Are they vocal like Siamese cats?',
+        a: 'No, they usually have soft, bell-like voices and express themselves mostly through action.',
+      },
     ],
+    similarIds: ['bengal', 'siamese', 'burmese'],
   },
   {
-    id: 'birman',
-    name: 'Birman',
-    tagline: 'Friendly and affectionate',
-    origin: 'Myanmar (Burma) / France',
+    id: 'russian-blue',
+    name: 'Russian Blue',
+    origin: 'Russia (Arkhangelsk)',
+    tagline: 'Silver-tipped plush velvet and emerald poise',
+    image: 'https://unsplash.com/photos/RV3x-jpp2QM/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/3ax-f-X2nHk/download?w=1000',
+    photoCredit: 'Oleg Moroz � Unsplash',
     size: 'Medium',
-    weightRange: '4–6.5 kg',
-    coat: 'Long',
-    grooming: 'Moderate',
+    coat: 'Short',
+    grooming: 'Low',
     activity: 'Moderate',
-    familyFriendly: true,
+    lifespan: '15–20 years',
+    weightRange: '3.5–5.5 kg (7–12 lb)',
+    temperament: ['Gentle', 'Reserved', 'Devoted', 'Clever'],
+    traits: { affection: 4, playfulness: 3, vocality: 2, shedding: 2, kidFriendly: 3 },
     apartmentFriendly: true,
-    lifespan: '12–16 years',
-    temperament: ['Friendly', 'Gentle', 'Sociable'],
-    image: 'https://images.unsplash.com/photo-1571566882372-1598d88abd90?w=1000',
-    summary: 'A silky, sapphire-eyed colour-pointed cat distinguished by four snowy white "gloves" on its paws.',
-    history: 'Surrounded by temple folklore from Burma, the modern Birman was established in France in the early 20th century.',
-    appearance: 'Medium-long silky single coat, colour points, deep blue eyes, and symmetrical white paws.',
-    personality: 'Warm, patient, and quietly attentive—enjoys gentle play as much as relaxed company.',
-    groomingNotes: 'Comb once or twice a week; the silky coat resists heavy tangling compared to double-coated longhairs.',
-    exerciseNotes: 'Enjoys moderate interactive play and sunny window seats.',
-    dietNotes: 'Balanced indoor nutrition with attention to hairball management and hydration.',
-    healthNotes: 'Routine vet checkups for kidney and heart wellness keep Birmans thriving.',
-    compatibility: 'Wonderful with children and friendly household pets.',
-    livingEnvironment: 'Thrives indoors in apartments or family houses.',
-    fact: 'Every pedigreed Birman displays four white paws—called gloves on the front feet and laces on the back.',
-    similarIds: ['ragdoll', 'persian', 'maine-coon'],
+    familyFriendly: true,
+    summary:
+      'Poised, silver-sheened, and quietly affectionate, Russian Blues bond deeply with their inner circle and cherish calm daily routines.',
+    history:
+      'Believed to have travelled with sailors from the northern port of Arkhangelsk to Britain and Northern Europe in the 1860s.',
+    appearance:
+      'Fine-boned elegance, vivid emerald-green eyes, subtle upturned "smile", and a plush silver-tipped blue double coat.',
+    personality:
+      'Polite and observant with newcomers, yet deeply warm, playful, and even fetch-loving with their trusted humans.',
+    groomingNotes:
+      'Low shedding; a gentle weekly comb removes loose undercoat and enhances their silver sheen.',
+    exerciseNotes:
+      'Enjoys clever puzzle toys, quiet stalking games, and sunny perches.',
+    dietNotes:
+      'Russian Blues appreciate punctual mealtimes and measured portions—they can be enthusiastic eaters!',
+    compatibility:
+      'Best in peaceful homes with respectful children and predictable routines.',
+    livingEnvironment:
+      'Exceptionally well-suited to calm indoor apartments and tidy living spaces.',
+    healthNotes:
+      'Generally sturdy and long-lived; keep up with routine annual veterinary wellness visits.',
+    fact: 'Their emerald eyes start out yellow-green in kittenhood before maturing into luminous green.',
     faqs: [
-      { q: 'How is a Birman different from a Ragdoll?', a: 'Birmans are typically slightly smaller with a distinct Roman nose profile and always have four white paws.' },
-      { q: 'Are they noisy?', a: 'No, they generally communicate with soft, musical chirps.' },
+      {
+        q: 'Are Russian Blues shy?',
+        a: 'They may watch guests quietly at first, then warm up graciously once comfortable.',
+      },
+      {
+        q: 'Do they shed very much?',
+        a: 'They shed lightly compared with many breeds, making coat upkeep refreshingly easy.',
+      },
     ],
+    similarIds: ['british-shorthair', 'burmese', 'siamese'],
   },
   {
     id: 'norwegian-forest',
     name: 'Norwegian Forest Cat',
-    tagline: 'Fluffy and adaptable',
     origin: 'Norway',
+    tagline: 'Mythic woodland floof built for northern winters',
+    image: 'https://unsplash.com/photos/jnNsLAD-xtg/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/PIg_WmlPU2A/download?w=1000',
+    photoCredit: 'Maarten Zuidhoorn � Unsplash',
     size: 'Large',
-    weightRange: '4.5–8 kg',
     coat: 'Long',
-    grooming: 'High',
-    activity: 'Moderate',
-    familyFriendly: true,
-    apartmentFriendly: true,
-    lifespan: '12–16 years',
-    temperament: ['Adaptable', 'Friendly', 'Independent'],
-    image: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=1000',
-    summary: 'A woodland-forged Nordic giant with a straight profile, triangular face, and weatherproof double coat.',
-    history: 'Known in Norway as the Skogkatt, this natural breed appears in Norse folklore and adapted to snowy forests.',
-    appearance: 'Long sturdy frame, tufted ears and toes, triangular head, and a dense water-repellent winter coat.',
-    personality: 'Confident, calm, and warmly social without being overly demanding.',
-    groomingNotes: 'Brush twice weekly year-round and daily during the heavy spring shed.',
-    exerciseNotes: 'Natural climbers—provide tall, heavy cat trees and interactive hunting games.',
-    dietNotes: 'High-protein meals sized for a large, slow-maturing frame.',
-    healthNotes: 'Ask your veterinarian about routine cardiac (HCM) and hip checks.',
-    compatibility: 'Friendly and steady around respectful children and other pets.',
-    livingEnvironment: 'Adapts well indoors with strong vertical territory and cool resting spots.',
-    fact: 'Norwegian Forest Cats are famous for their ability to descend trees head-first thanks to strong claws and hind legs.',
-    similarIds: ['maine-coon', 'ragdoll', 'turkish-angora'],
-    faqs: [
-      { q: 'How can you tell them apart from Maine Coons?', a: 'Norwegian Forest Cats have a triangular face and straight nose profile, whereas Maine Coons have a squarer muzzle.' },
-      { q: 'Do they shed heavily?', a: 'Yes, especially in spring when they shed their thick winter undercoat.' },
-    ],
-  },
-  {
-    id: 'turkish-angora',
-    name: 'Turkish Angora',
-    tagline: 'Elegant and playful',
-    origin: 'Turkey (Ankara)',
-    size: 'Small',
-    weightRange: '2.5–4.5 kg',
-    coat: 'Medium',
     grooming: 'Moderate',
-    activity: 'High',
-    familyFriendly: true,
+    activity: 'Moderate',
+    lifespan: '14–16 years',
+    weightRange: '4.5–8.5 kg (10–19 lb)',
+    temperament: ['Calm', 'Independent', 'Friendly', 'Agile'],
+    traits: { affection: 4, playfulness: 4, vocality: 2, shedding: 5, kidFriendly: 5 },
     apartmentFriendly: true,
-    lifespan: '12–18 years',
-    temperament: ['Elegant', 'Playful', 'Clever'],
-    image: 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=1000',
-    summary: 'A graceful, fine-boned beauty with a silky flowing tail and a lively, problem-solving spirit.',
-    history: 'One of the world’s oldest natural longhaired breeds, treasured in Ankara and preserved through dedicated Turkish programmes.',
-    appearance: 'Slender, ballerina-like frame, large tufted ears, silky single coat, and often striking odd-eyed (blue and amber) combinations.',
-    personality: 'Bright, determined, and affectionate—frequently bonds closely with one or two favourite humans.',
-    groomingNotes: 'Comb 1–2 times per week; lacks a heavy undercoat, so it rarely mats.',
-    exerciseNotes: 'Enjoys high perches, chasing wand toys, and interactive brain games.',
-    dietNotes: 'Measured high-protein nutrition to maintain their sleek, athletic line.',
-    healthNotes: 'White blue-eyed individuals can have hereditary deafness; discuss hearing and cardiac checks with your vet.',
-    compatibility: 'Energetic and fun with respectful children; prefers confident, playful companions.',
-    livingEnvironment: 'Happy in apartments or houses with vertical shelves and window perches.',
-    fact: 'Turkish Angoras are among the earliest longhaired cats brought to Europe, long before modern Persians.',
-    similarIds: ['siamese', 'birman', 'norwegian-forest'],
+    familyFriendly: true,
+    summary:
+      'Known in Norway as the Skogkatt, this majestic climber pairs a weatherproof double coat with a steady, friendly heart.',
+    history:
+      'Featured in Norse folklore and valued on Scandinavian farms for centuries before formal breed preservation began in the 1930s.',
+    appearance:
+      'Triangular face with a straight profile, almond eyes, tufted ears, bushy tail, and a lush winter ruff that lightens in summer.',
+    personality:
+      'Sweet, composed, and self-reliant—happy to supervise household life from the highest perch in the room.',
+    groomingNotes:
+      'Comb twice weekly, and daily during the dramatic spring coat blow, to keep the dense undercoat tangle-free.',
+    exerciseNotes:
+      'Exceptional climbers who adore sturdy cat trees, scratching poles, and interactive hunting toys.',
+    dietNotes:
+      'High-quality protein with omega fatty acids helps keep their heavy coat glossy and healthy.',
+    compatibility:
+      'Warm and tolerant with families, visitors, and other considerate pets.',
+    livingEnvironment:
+      'Adapts nicely indoors when given tall climbing structures and cool resting spots in warm summers.',
+    healthNotes:
+      'Routine vet screenings should consider heart health (HCM) and inherited metabolic screening in pedigree lines.',
+    fact: 'Thanks to strong claws, Norwegian Forest Cats are famous for climbing down trees headfirst.',
     faqs: [
-      { q: 'Are all Turkish Angoras white?', a: 'White is the most famous colour, but they also occur in black, blue, tabby, calico, and smoke.' },
-      { q: 'Is their coat hard to care for?', a: 'Surprisingly easy—because it is a single silky coat, weekly combing usually keeps it smooth.' },
+      {
+        q: 'How do they differ from Maine Coons?',
+        a: 'Norwegian Forest Cats have a triangular head and straight nose profile, while Maine Coons have a squarer muzzle.',
+      },
+      {
+        q: 'Do their coats change seasonally?',
+        a: 'Yes! Their luxurious winter ruff thins noticeably during warmer months.',
+      },
     ],
+    similarIds: ['maine-coon', 'siberian', 'ragdoll'],
   },
   {
-    id: 'american-shorthair',
-    name: 'American Shorthair',
-    tagline: 'Adaptable and friendly',
-    origin: 'United States',
+    id: 'birman',
+    name: 'Birman',
+    origin: 'Myanmar / France',
+    tagline: 'Sapphire gaze and four neat white gloves',
+    image: 'https://unsplash.com/photos/1uqpMOmiLnY/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/HrcMe6cuUfA/download?w=1000',
+    photoCredit: 'Alin Andersen � Unsplash',
     size: 'Medium',
-    weightRange: '3.5–6.5 kg',
-    coat: 'Short',
-    grooming: 'Low',
+    coat: 'Long',
+    grooming: 'Moderate',
     activity: 'Moderate',
-    familyFriendly: true,
+    lifespan: '13–16 years',
+    weightRange: '3.5–6 kg (8–13 lb)',
+    temperament: ['Gentle', 'Sociable', 'Quiet', 'Loving'],
+    traits: { affection: 5, playfulness: 3, vocality: 2, shedding: 3, kidFriendly: 5 },
     apartmentFriendly: true,
-    lifespan: '15–20 years',
-    temperament: ['Adaptable', 'Friendly', 'Steady'],
-    image: 'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?w=1000',
-    summary: 'An athletic, silver-tabby classic celebrated for its balanced temperament, longevity, and easygoing charm.',
-    history: 'Descended from working European shorthairs that accompanied early settlers to North America.',
-    appearance: 'Muscular, balanced build, expressive wide eyes, and a short, dense coat seen in over 80 colours (silver classic tabby is iconic).',
-    personality: 'Sociable without demanding nonstop attention—happy to play, nap, or quietly keep you company.',
-    groomingNotes: 'Simple weekly brushing keeps the coat tidy and reduces loose fur.',
-    exerciseNotes: 'Regular daily play keeps their sturdy build lean and agile.',
-    dietNotes: 'Portion-controlled feeding helps prevent mid-life weight gain.',
-    healthNotes: 'Generally hardy and long-lived; schedule annual vet checkups and dental monitoring.',
-    compatibility: 'One of the most adaptable family breeds for kids, first-time owners, and other pets.',
-    livingEnvironment: 'Comfortable in nearly any indoor home, from studio apartments to family houses.',
-    fact: 'American Shorthairs are renowned for longevity, frequently living well into their late teens.',
-    similarIds: ['british-shorthair', 'russian-blue', 'scottish-fold'],
+    familyFriendly: true,
+    summary:
+      'Dressed in creamy colourpoint fur and crisp white paws, Birmans offer gentle curiosity and calm, affectionate company.',
+    history:
+      'Steeped in temple legends of Burma, the modern Birman was established in France in the 1920s and treasured across Europe.',
+    appearance:
+      'Medium-long silky single coat that resists matting, deep sapphire eyes, Roman nose profile, and symmetrical white "gloves" on all four feet.',
+    personality:
+      'Sweetly inquisitive, soft-voiced, and diplomatic—happily following you around the house without demanding constant drama.',
+    groomingNotes:
+      'A pleasant twice-weekly brushing keeps the silky coat smooth and shiny.',
+    exerciseNotes:
+      'Moderate play with wands, track balls, and sunny window lounges.',
+    dietNotes:
+      'Balanced indoor nutrition with plenty of fresh water keeps coat and kidneys happy.',
+    compatibility:
+      'Ideal for families, seniors, and gentle multi-pet homes.',
+    livingEnvironment:
+      'Thrives indoors in apartments or houses with soft resting nooks.',
+    healthNotes:
+      'Annual vet visits help monitor kidney health, heart wellness, and healthy body weight.',
+    fact: 'Every show-standard Birman wears white "gloves" on the front paws and pointed white "laces" up the back heels.',
     faqs: [
-      { q: 'Is an American Shorthair the same as a domestic shorthair?', a: 'No—American Shorthair is a recognised pedigree breed with a specific standard, though they share working-cat ancestry.' },
-      { q: 'Are they good for beginners?', a: 'Yes, their balanced energy and low-maintenance coat make them very approachable.' },
+      {
+        q: 'How is a Birman different from a Ragdoll?',
+        a: 'Birmans are slightly smaller with a silky single coat, rounded golden-cream hues, and signature white paws.',
+      },
+      {
+        q: 'Are Birmans easy to groom?',
+        a: 'Yes—their coat has minimal undercoat, so it rarely develops stubborn mats.',
+      },
     ],
+    similarIds: ['ragdoll', 'persian', 'siberian'],
   },
   {
     id: 'devon-rex',
     name: 'Devon Rex',
-    tagline: 'Playful and distinctive',
-    origin: 'United Kingdom (Devon)',
+    origin: 'United Kingdom',
+    tagline: 'Pixie ears, wavy velvet curls, joyful mischief',
+    image: 'https://unsplash.com/photos/bugmAZ5czrQ/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/-W4Hk8JQQGc/download?w=1000',
+    photoCredit: 'Quan-You Zhang � Unsplash',
     size: 'Small',
-    weightRange: '2.5–4 kg',
     coat: 'Short',
     grooming: 'Low',
     activity: 'High',
-    familyFriendly: true,
+    lifespan: '12–16 years',
+    weightRange: '2.5–4.5 kg (5–10 lb)',
+    temperament: ['Playful', 'Cuddly', 'Elfin', 'Clever'],
+    traits: { affection: 5, playfulness: 5, vocality: 3, shedding: 1, kidFriendly: 5 },
     apartmentFriendly: true,
-    lifespan: '12–15 years',
-    temperament: ['Playful', 'Mischievous', 'Affectionate'],
-    image: 'https://images.unsplash.com/photo-1561948955-570b270e7c36?w=1000',
-    summary: 'A pixie-eared, wavy-coated charmer with oversized cheekbones, warm energy, and a love for shoulders.',
-    history: 'Originated in Devon, England in 1960 from a curly-coated feral tom named Kirlee.',
-    appearance: 'Elf-like wedge head, huge low-set ears, slender body, and a soft, rippled velvet-like coat.',
-    personality: 'People-obsessed, clever, and comical—often perches on shoulders and burrows under duvets.',
-    groomingNotes: 'Gentle wiping with a damp cloth or very soft brush; avoid stiff brushes on their delicate wavy fur. Check ears regularly.',
-    exerciseNotes: 'Loves puzzle toys, climbing, and interactive games with their humans.',
-    dietNotes: 'Quality protein-rich meals; keep kitchen counters clear, as Devons are famously curious about food.',
-    healthNotes: 'Discuss routine vet checks for ear hygiene, dental care, and breed-relevant cardiac or neuromuscular screening.',
-    compatibility: 'Enjoys lively families and affectionate companions.',
-    livingEnvironment: 'Indoor-only, warm home with sunlit perches and cosy blankets.',
-    fact: 'Because of their large ears, high cheekbones, and playful antics, Devon Rex cats are often nicknamed "pixie cats."',
-    similarIds: ['sphynx', 'abyssinian', 'siamese'],
+    familyFriendly: true,
+    summary:
+      'With huge butterfly ears and soft wavy fur, the Devon Rex is equal parts acrobat, comedian, and devoted shoulder-perched cuddler.',
+    history:
+      'Discovered in Devonshire, England in 1960 when a curly-coated tomcat named Kirlee passed his unique rippled coat to future generations.',
+    appearance:
+      'Wedge-shaped elfin face, very large low-set ears, expressive wide eyes, and a soft, short rippled or suede-like coat.',
+    personality:
+      'Endlessly affectionate and cheeky—loves learning tricks, curling up near your neck at bedtime, and supervising dinner prep.',
+    groomingNotes:
+      'Very delicate coat—use only a gentle hand stroke or soft damp cloth instead of stiff brushes, and keep big ears gently clean.',
+    exerciseNotes:
+      'Loves agile leaping, fetch, puzzle toys, and warm climbing perches.',
+    dietNotes:
+      'Small, protein-rich meals fuel their lively energy and help them stay warm.',
+    compatibility:
+      'Brilliant with active families, singles working from home, and sociable pets.',
+    livingEnvironment:
+      'Warm indoor homes with soft throws and sunny windowsills.',
+    healthNotes:
+      'Routine vet care should check ear hygiene, skin oils, heart health, and patellar (knee) stability.',
+    fact: 'Many Devon Rex cats wag their tails like happy puppies when excited to see you.',
     faqs: [
-      { q: 'Do Devon Rex cats shed?', a: 'They shed much less visibly than heavy-coated breeds, though no cat is completely shed-free.' },
-      { q: 'Why do they love warm spots?', a: 'Their fine, short wavy coat offers less insulation, making laptops, sunbeams, and laps irresistible.' },
+      {
+        q: 'Do Devon Rex cats shed?',
+        a: 'They shed very lightly, though they still produce normal feline dander.',
+      },
+      {
+        q: 'Do they enjoy human company?',
+        a: 'Immensely—they love perching on shoulders and sharing cosy blankets.',
+      },
     ],
+    similarIds: ['sphynx', 'oriental-shorthair', 'abyssinian'],
+  },
+  {
+    id: 'siberian',
+    name: 'Siberian',
+    origin: 'Russia',
+    tagline: 'Triple-coated forest athlete with a warm heart',
+    image: 'https://unsplash.com/photos/gkO4wFAkNCw/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/HsY51zdSwoU/download?w=1000',
+    photoCredit: 'Moderne Attraction � Unsplash',
+    size: 'Large',
+    coat: 'Long',
+    grooming: 'Moderate',
+    activity: 'Moderate',
+    lifespan: '12–16 years',
+    weightRange: '4.5–8 kg (10–18 lb)',
+    temperament: ['Affectionate', 'Playful', 'Steady', 'Clever'],
+    traits: { affection: 5, playfulness: 4, vocality: 3, shedding: 5, kidFriendly: 5 },
+    apartmentFriendly: true,
+    familyFriendly: true,
+    summary:
+      'Built for snowy Russian forests yet remarkably sweet indoors, Siberians combine powerful leaps with soft trills and loyal affection.',
+    history:
+      'Russia’s cherished national cat developed naturally over centuries in cold climates before gaining international recognition in the 1990s.',
+    appearance:
+      'Barrel-chested strength, rounded eyes, tufted paws, and a dense water-repellent triple coat.',
+    personality:
+      'Warm, fearless, and problem-solving—enjoys interactive play, water ripples, and comforting family members after a long day.',
+    groomingNotes:
+      'Brush twice a week year-round and daily during spring and autumn shedding peaks.',
+    exerciseNotes:
+      'Loves tall cat trees, puzzle feeders, and interactive wand chases.',
+    dietNotes:
+      'High-protein meals support their sturdy muscular frame and healthy coat.',
+    compatibility:
+      'Outstanding family cats that get along wonderfully with children and friendly dogs.',
+    livingEnvironment:
+      'Happy indoors with sturdy perches, cool sleeping spots, and plenty of mental enrichment.',
+    healthNotes:
+      'Generally hearty; schedule annual vet checkups including heart wellness (HCM) monitoring.',
+    fact: 'Some Siberians naturally produce lower levels of the Fel d 1 allergen protein—though allergy-prone visitors should always spend time with an individual cat first.',
+    faqs: [
+      {
+        q: 'Are Siberians guaranteed hypoallergenic?',
+        a: 'No cat is 100% hypoallergenic, though some Siberians produce less Fel d 1 protein than average.',
+      },
+      {
+        q: 'Are they affectionate?',
+        a: 'Very—they are renowned for greeting family members and staying lovingly close.',
+      },
+    ],
+    similarIds: ['norwegian-forest', 'maine-coon', 'birman'],
+  },
+  {
+    id: 'burmese',
+    name: 'Burmese',
+    origin: 'Myanmar / Thailand',
+    tagline: 'Satin coat, golden eyes, lifelong kitten spirit',
+    image: 'https://unsplash.com/photos/xPksRdTg2vQ/download?w=1000',
+    fallbackImage: 'https://unsplash.com/photos/4xIUqaeuCPY/download?w=1000',
+    photoCredit: 'Unsplash � Burmese Portrait',
+    size: 'Medium',
+    coat: 'Short',
+    grooming: 'Low',
+    activity: 'Moderate',
+    lifespan: '14–18 years',
+    weightRange: '3.5–5.5 kg (8–12 lb)',
+    temperament: ['People-loving', 'Playful', 'Warm', 'Trusting'],
+    traits: { affection: 5, playfulness: 4, vocality: 3, shedding: 2, kidFriendly: 5 },
+    apartmentFriendly: true,
+    familyFriendly: true,
+    summary:
+      'Surprisingly muscular for their compact size, Burmese cats wear glossy satin coats and stay playfully devoted well into their senior years.',
+    history:
+      'Modern Burmese descend largely from Wong Mau, a walnut-brown cat brought from Burma to San Francisco in 1930.',
+    appearance:
+      'Compact, solid build ("a brick wrapped in silk"), expressive golden-amber eyes, and a sleek short coat in sable, champagne, blue, or platinum.',
+    personality:
+      'Intensely people-focused, witty, and affectionate. They curl into warm laps and chat in softer tones than Siamese cats.',
+    groomingNotes:
+      'Effortless—a quick weekly pet with a grooming glove polishes their glossy satin fur.',
+    exerciseNotes:
+      'Enjoys fetch, interactive wand games, and sunny window watching.',
+    dietNotes:
+      'Balanced, portion-controlled meals keep their compact muscular body trim.',
+    compatibility:
+      'Adored by families and anyone who wants a deeply interactive companion.',
+    livingEnvironment:
+      'Wonderful indoor apartment cat—does best when people or a friendly feline buddy are home regularly.',
+    healthNotes:
+      'Keep up with regular vet dental checks and senior wellness screenings.',
+    fact: 'Picking up a Burmese often surprises newcomers—they feel noticeably heavier and more solid than they look.',
+    faqs: [
+      {
+        q: 'Do Burmese cats stay playful as adults?',
+        a: 'Yes! Many keep their kittenish charm and love of games right into old age.',
+      },
+      {
+        q: 'How vocal are Burmese cats?',
+        a: 'They love soft conversation, usually in a gentler, raspier purr-voice than Siamese.',
+      },
+    ],
+    similarIds: ['siamese', 'russian-blue', 'abyssinian'],
   },
 ]
 
 export const catFacts: string[] = [
-  'A cat’s nose print is unique—just like a human fingerprint.',
-  'Cats spend roughly 12 to 16 hours a day sleeping, conserving energy for short hunting bursts.',
-  'A slow blink from your cat is widely recognised by behaviourists as a relaxed sign of trust.',
-  'Whiskers are roughly as wide as a cat’s body, helping them judge tight spaces in low light.',
-  'Adult cats rarely meow at other cats—meowing is largely a communication tool developed for humans.',
-  'A cat’s purr vibrates between 25 and 150 Hertz, a frequency range associated with calm and tissue recovery.',
+  'A cat’s slow blink is a genuine gesture of trust—blink slowly back to say "I feel safe with you too."',
+  'Every cat’s nose pad has a unique ridge pattern, much like a human fingerprint.',
+  'Adult cats rarely meow at one another—they largely developed meowing to communicate with humans.',
+  'Whiskers are roughly as wide as a cat’s body, acting as sensitive spatial guides in dim light.',
+  'Cats spend 12 to 16 hours a day resting so they stay ready for twilight bursts of play.',
+  'Purring vibrates mostly between 25 and 150 Hz, a range linked with soothing calm and tissue support.',
+  'A cat’s collarbone is not rigidly attached to other bones, helping them squeeze through narrow gaps.',
+  'Cats have scent glands along their cheeks and chin—head-bunting marks you as part of their safe family.',
 ]
 
 export function getBreedOfTheDay(): Breed {
-  const now = new Date()
-  const dayIndex = Math.floor(
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000,
-  )
-  return breeds[dayIndex % breeds.length]
+  const daySeed = Math.floor(Date.now() / (1000 * 60 * 60 * 24))
+  return breeds[daySeed % breeds.length]
 }
