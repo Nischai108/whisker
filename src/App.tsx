@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { useWhisker } from './context/WhiskerContext'
@@ -382,6 +383,7 @@ export default function App() {
       )}
 
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <Analytics />
     </div>
   )
 }
